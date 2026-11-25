@@ -6,7 +6,8 @@
   "fragments": [
     "config/x86.config",
     "config/proxy.config",
-    "config/x86-retained.config"
+    "config/x86-retained.config",
+    "config/file-services.config"
   ],
   "packages": [
     "packages/base.list",
@@ -14,6 +15,8 @@
     "packages/l2-vpn.list",
     "packages/ha.list",
     "packages/proxy-ddns.list",
+    "packages/file-services.list",
+    "packages/x86-storage.list",
     "packages/x86-retained.list",
     "packages/x86-drivers.list"
   ],

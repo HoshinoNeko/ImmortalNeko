@@ -43,7 +43,7 @@ class MigrationPlanTests(unittest.TestCase):
             self.assertEqual(x86['CONFIG_PACKAGE_luci-theme-'+theme], 'y')
         for name in ('x86-basic','r619ac-ha'):
             self.assertNotIn('CONFIG_PACKAGE_luci-theme-argon', requested_config(profile(name)))
-        self.assertNotIn('CONFIG_PACKAGE_luci-app-filemanager', requested_config(profile('r619ac-ha')))
+        self.assertNotIn('CONFIG_PACKAGE_luci-app-socat', requested_config(profile('r619ac-ha')))
         for package in ('luci-app-v2ray-server','neko-v2ray-server','v2ray-core','python3-light',
                         'luci-app-turboacc','neko-bbr','dnsproxy','kmod-tcp-bbr','luci-app-wechatpush'):
             self.assertNotIn('CONFIG_PACKAGE_'+package,requested_config(profile('r619ac-ha')))

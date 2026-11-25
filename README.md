@@ -16,9 +16,9 @@ Vantage 主题通过额外 Feed 固定在 `faade36bb629f84b1e233edcad9e37abc500a
 旧节点、订阅、分流与服务端功能的完整迁移仍待验证。现有 Profile 不能视为全部旧插件迁移版。
 没有更改默认主题或指定 LAN/WAN 地址。当前四个 Profile 均已通过真实 `make defconfig`，包含新增二层 VPN 依赖；新功能的固件编译与实机互通仍待验证。
 
-四个 Profile 也均包含 **Vantage 可选主题与中文网络首页**：按内网 VLAN 查看速率、采样累计流量及图表，
-并从集客 AC 展示 SSID、AP 和终端，替代首页的本机无线展示。AC 默认地址为用户指定的 `172.16.10.89`，
-凭据仅在设备本地配置。主题切换、统计口径和配置方法见 [首页与 AC 采集](docs/dashboard.md)。
+四个 Profile 均包含 **Vantage 主题、中文界面和上游自带的首页监控 dashboard**：
+登录后显示设备、上联、无线与终端概览。本维护分支不安装自定义 VLAN/集客 AC 采集器，
+使用 Vantage dashboard 提供的本机监控页面。主题切换与首页说明见 [Vantage 主题与首页](docs/dashboard.md)。
 
 ## 目录
 
@@ -44,9 +44,9 @@ artifacts/          被 Git 忽略的固件与构建记录
 
 | Profile | 硬件与镜像 | 预装范围 |
 | --- | --- | --- |
-| `x86-basic` | x86/64；Legacy/UEFI × ext4/SquashFS 四种镜像 | 上游默认 + LuCI 中文、CA、Vantage、网络首页、HomeProxy/Sing-box、ddns-go |
+| `x86-basic` | x86/64；Legacy/UEFI × ext4/SquashFS 四种镜像 | 上游默认 + LuCI 中文、CA、Vantage 首页、HomeProxy/Sing-box、ddns-go、文件共享与传输 |
 | `x86-ha` | 同上 | 基础 + HA 服务 + 已核对的部分现有 x86 组件 |
-| `r619ac-basic` | ipq40xx/generic，`p2w_r619ac-128m`，NAND SquashFS | 上游默认 + LuCI 中文 + 二层 VPN / Xray + Vantage、网络首页、HomeProxy/Sing-box、ddns-go |
+| `r619ac-basic` | ipq40xx/generic，`p2w_r619ac-128m`，NAND SquashFS | 上游默认 + LuCI 中文 + 二层 VPN / Xray + Vantage 首页、HomeProxy/Sing-box、ddns-go、文件共享与传输 |
 | `r619ac-ha` | ipq40xx/generic，`p2w_r619ac-128m`，NAND SquashFS | 同 HA 服务集，保留上游目标驱动默认值 |
 
 HA 服务集：DHCP/DNS（上游 dnsmasq/odhcpd）、OpenVPN、WireGuard、ddns-go、
@@ -56,13 +56,17 @@ ZeroTier、FRP 客户端、HomeProxy/Sing-box、keepalived。WireGuard 由 netif
 （含中文界面和 dnsmasq nftset 支持）；basic 版只安装这两个服务，不包含 HA 控制器。
 该分支尚未重新执行完整编译和实机验证。软件包选择不等同于具备可工作的 VPN/DDNS/代理配置；
 凭据须刷机后在设备本地填写。
+四个 Profile 还通过 `packages/file-services.list` 选择 Samba4、文件管理器、rclone、rsync、
+curl 和 OpenSSH SFTP server；共享目录、远程存储和凭据仍须在设备本地配置。
+`x86-storage.list` 为两种 x86 镜像启用 AHCI（覆盖 ASMedia ASM1061 SATA 桥）和 USB 3.0 xHCI；
+R619AC 不加入这两个 PCI/USB 驱动。
 `x86-ha` 另通过 `packages/x86-retained.list` 显式选择已有方案的旧插件与翻译，包括 Socat/PPTP 页面、
-文件管理器、下载/存储/打印服务、多 WAN 管理、原有主题、bonding、系统 NTP 和 Tailscale。
+下载/存储/打印服务、多 WAN 管理、原有主题、bonding、系统 NTP 和 Tailscale。
 根分区设为2048MiB，x86-basic 仍为512MiB；R619AC 保持基本服务范围。
 `r619ac-basic`、`r619ac-ha` 和 `x86-ha` 共用二层 VPN 功能：L2TPv3 Ethernet / VXLAN → WireGuard，
 可选经独立 Xray/VLESS＋TLS/REALITY 转发。LuCI“网络 → 接口”可配置隧道，“网络 → 二层 VPN”配置 VLESS。
 默认不创建隧道或桥接现有 LAN，VLESS 转发关闭；两端模板、DHCP/RA、MTU 与 HA 接入见 [二层 VPN 部署](docs/l2-vpn.md)。
-宿舍 basic 版包含基础、网络首页和二层 VPN 软件包，保留自己的 WAN 与管理网络；用户已确认宿舍 R619AC 也是128MiB NAND／512MiB RAM，使用 `p2w_r619ac-128m` 目标。
+宿舍 basic 版包含基础、Vantage 首页、文件共享和二层 VPN 软件包，保留自己的 WAN 与管理网络；用户已确认宿舍 R619AC 也是128MiB NAND／512MiB RAM，使用 `p2w_r619ac-128m` 目标。
 首次安装会关闭额外服务的自动启动，配置完成后再在设备本地启用；已初始化的保留配置升级不重复关闭。
 Argon/Material 只注册可选主题，不切换当前外观；OpenVPN/IPsec 页面不自动改写网络、防火墙或生成 PKI。
 SyncDial 保留页面，但单会话策略下阻止其多拨脚本和重拨按钮，HA 启动前也会拒绝已启用的 SyncDial。
@@ -76,6 +80,7 @@ Turbo ACC 使用本地中文页面管理实际防火墙卸载、BBR 与官方 DN
 BBR 关闭时按记录恢复原算法，DNSProxy 默认关闭且无公共上游预设；详见 [加速配置迁移](docs/migration.md#turbo-acc-加速配置迁移)。
 Server酱由固定 Feed 中的 WeChatPush 及中文界面替代，默认关闭；通知规则及凭据须在设备本地重新配置。
 `packages/x86-drivers.list` 选择当前 x86 已安装的27项网卡/USB/存储模块名，按新内核重新编译；
+另有 `packages/x86-storage.list` 显式加入 ASM1061 所需的 AHCI 和 USB 3.0 xHCI 驱动。
 源码定义存在不代表当前硬件绑定或启动已经验证。
 
 `p2w_r619ac-128m` 的 128M 是 **128 MiB NAND 闪存**；用户已确认 **512 MiB RAM**。

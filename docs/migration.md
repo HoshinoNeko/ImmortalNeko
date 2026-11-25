@@ -85,6 +85,9 @@ R619AC 当前不可访问，硬件与运行功能尚未验证。
 | luci-app-v2ray-server | 本地 UI + neko-v2ray-server + 官方 v2ray-core 5.53.0 | 保留 global/user 配置结构；显式选择监听地址，不自动写防火墙；未知启用字段报错 |
 | tailscale | tailscale | 当前实时清单中存在，已加入 x86-ha；不把节点身份复制进镜像或另一台设备 |
 
+`luci-app-filetransfer` 不在锁定 Feed 中，本分支四个 Profile 均用上游
+`luci-app-filemanager` 提供文件上传/下载；Samba4、rclone、rsync、curl 和 SFTP server
+由共享的 `packages/file-services.list` 选择。
 这些是构建选择与源码实现，不是实机功能验收。`x86-ha` 引用独立
 [组件清单](../packages/x86-retained.list)；R619AC 保持基本服务范围。
 本维护分支的四个 Profile 都选择 [HomeProxy/ddns-go 清单](../packages/proxy-ddns.list)，
@@ -269,9 +272,11 @@ R619AC 基本配置不含此服务；若需双机接管，要在两端另行安�
 ## 驱动与服务文件补充清单
 
 已根据实时安装清单为 x86-ha 独立选择27项网卡、USB及存储模块名，见
-[驱动计划](../migration/driver-plan.json)。它们按锁定源的新内核重新编译，不复制旧 .ko，
-也不应用到 R619AC。现役设备具体使用哪个模块、MMC/SDHCI 是否承担启动盘、全部硬件是否可用，
-仍需驱动绑定信息和启动验证，不能仅凭安装清单推断。
+[驱动计划](../migration/driver-plan.json)。两种 x86 Profile 另通过
+`packages/x86-storage.list` 加入 `kmod-ata-ahci` 和 `kmod-usb3`，
+分别覆盖 ASMedia ASM1061 PCIe SATA 桥和 USB 3.0 xHCI。它们按锁定源的新内核重新编译，
+不复制旧 .ko，也不应用到 R619AC。现役设备具体使用哪个模块、MMC/SDHCI 是否承担启动盘、
+全部硬件是否可用，仍需驱动绑定信息和启动验证，不能仅凭安装清单推断。
 
 `/etc/config` 归档不包含所有 VPN 证书、私钥、节点身份或应用数据。
 采集器新增可选的元数据补充命令：

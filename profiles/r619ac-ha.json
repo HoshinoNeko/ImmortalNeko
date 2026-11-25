@@ -7,14 +7,16 @@
   "ram_mib": 512,
   "fragments": [
     "config/r619ac-128m.config",
-    "config/proxy.config"
+    "config/proxy.config",
+    "config/file-services.config"
   ],
   "packages": [
     "packages/base.list",
     "packages/dashboard.list",
     "packages/l2-vpn.list",
     "packages/ha.list",
-    "packages/proxy-ddns.list"
+    "packages/proxy-ddns.list",
+    "packages/file-services.list"
   ],
   "overlays": [
     "files/common",

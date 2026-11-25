@@ -1,6 +1,6 @@
-# Pinned Vantage appearance and the VLAN / external AC landing page.
+# Original Vantage theme and its upstream monitoring dashboard.
+# The custom VLAN/AC collector is not selected on this maintenance branch.
 luci-theme-vantage
 luci-i18n-vantage-theme-zh-cn
-luci-app-neko-dashboard
-luci-i18n-neko-dashboard-zh-cn
-neko-observatory
+luci-app-vantage
+luci-i18n-vantage-zh-cn

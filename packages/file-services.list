@@ -1,0 +1,12 @@
+# File sharing and transfer tools included in every image on this branch.
+# Shares, remotes and credentials must be configured locally after flashing.
+luci-app-samba4
+luci-i18n-samba4-zh-cn
+luci-app-filemanager
+luci-i18n-filemanager-zh-cn
+rclone
+luci-app-rclone
+luci-i18n-rclone-zh-cn
+rsync
+curl
+openssh-sftp-server

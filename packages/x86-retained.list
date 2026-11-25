@@ -17,7 +17,6 @@ luci-app-commands
 luci-app-diskman
 luci-app-docker
 luci-app-dockerman
-luci-app-filemanager
 luci-app-firewall
 luci-app-frps
 luci-app-hd-idle
@@ -30,8 +29,6 @@ luci-app-p910nd
 luci-app-pptp-server
 luci-app-qbittorrent
 luci-app-ramfree
-luci-app-rclone
-luci-app-samba4
 luci-app-socat
 luci-app-sqm
 luci-app-statistics
@@ -59,7 +56,6 @@ luci-i18n-commands-zh-cn
 luci-i18n-diskman-zh-cn
 luci-i18n-docker-zh-cn
 luci-i18n-dockerman-zh-cn
-luci-i18n-filemanager-zh-cn
 luci-i18n-firewall-zh-cn
 luci-i18n-frpc-zh-cn
 luci-i18n-frps-zh-cn
@@ -74,8 +70,6 @@ luci-i18n-p910nd-zh-cn
 luci-i18n-pptp-server-zh-cn
 luci-i18n-qbittorrent-zh-cn
 luci-i18n-ramfree-zh-cn
-luci-i18n-rclone-zh-cn
-luci-i18n-samba4-zh-cn
 luci-i18n-socat-zh-cn
 luci-i18n-sqm-zh-cn
 luci-i18n-statistics-zh-cn

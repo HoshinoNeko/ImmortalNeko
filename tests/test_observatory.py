@@ -24,13 +24,15 @@ class ObservatoryTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name)
 
-    def test_all_profiles_select_theme_dashboard_and_chinese(self):
+    def test_all_profiles_select_theme_and_upstream_dashboard(self):
         for name in ('x86-basic', 'x86-ha', 'r619ac-basic', 'r619ac-ha'):
             selected = requested_config(profile(name))
-            for package in ('luci-theme-vantage', 'luci-app-neko-dashboard', 'neko-observatory',
-                            'luci-i18n-vantage-theme-zh-cn', 'luci-i18n-neko-dashboard-zh-cn'):
+            for package in ('luci-theme-vantage', 'luci-i18n-vantage-theme-zh-cn',
+                            'luci-app-vantage', 'luci-i18n-vantage-zh-cn'):
                 self.assertEqual(selected['CONFIG_PACKAGE_'+package], 'y')
-            self.assertNotIn('CONFIG_PACKAGE_luci-app-vantage', selected)
+            for package in ('luci-app-neko-dashboard', 'neko-observatory',
+                            'luci-i18n-neko-dashboard-zh-cn'):
+                self.assertNotIn('CONFIG_PACKAGE_'+package, selected)
 
     def test_password_requires_private_regular_owned_file(self):
         p = self.base/'credential'; p.write_text(' synthetic credential \n'); p.chmod(0o600)

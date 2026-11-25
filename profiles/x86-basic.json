@@ -5,12 +5,15 @@
   "hardware_status": "generic-x86",
   "fragments": [
     "config/x86.config",
-    "config/proxy.config"
+    "config/proxy.config",
+    "config/file-services.config"
   ],
   "packages": [
     "packages/base.list",
     "packages/dashboard.list",
-    "packages/proxy-ddns.list"
+    "packages/proxy-ddns.list",
+    "packages/file-services.list",
+    "packages/x86-storage.list"
   ],
   "overlays": [
     "files/common",

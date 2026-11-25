@@ -1,0 +1,3 @@
+# ASMedia ASM1061 PCIe SATA bridge (AHCI) and USB 3.0 xHCI support.
+kmod-ata-ahci
+kmod-usb3
