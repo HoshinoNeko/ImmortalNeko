@@ -1,0 +1,9 @@
+# Replace the default uhttpd/LuCI web stack with nginx.
+# nginx-ssl provides the HTTP SSL module and OpenSSL support.
+# nginx-mod-stream builds the dynamic stream module together with
+# stream_ssl and stream_ssl_preread (for SNI-based passthrough).
+luci-nginx
+nginx-ssl
+nginx-mod-stream
+-uhttpd
+-uhttpd-mod-ubus

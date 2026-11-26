@@ -41,7 +41,7 @@ class FirstBootTests(unittest.TestCase):
         self.assertFalse(self.calls.exists())
 
     def test_invalid_or_core_service_data_rejected_before_mutations(self):
-        for value in ('network','firewall','dnsmasq','rpcd','bad;command'):
+        for value in ('network','firewall','dnsmasq','rpcd','uhttpd','nginx','bad;command'):
             self.list.write_text(value+'\n')
             self.assertNotEqual(self.run_script().returncode,0)
             self.assertFalse(self.calls.exists())

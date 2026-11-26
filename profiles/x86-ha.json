@@ -17,6 +17,7 @@
     "packages/proxy-ddns.list",
     "packages/file-services.list",
     "packages/storage-drivers.list",
+    "packages/nginx.list",
     "packages/x86-retained.list",
     "packages/x86-drivers.list"
   ],

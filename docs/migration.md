@@ -88,6 +88,11 @@ R619AC 当前不可访问，硬件与运行功能尚未验证。
 `luci-app-filetransfer` 不在锁定 Feed 中，本分支四个 Profile 均用上游
 `luci-app-filemanager` 提供文件上传/下载；Samba4、rclone、rsync、curl 和 SFTP server
 由共享的 `packages/file-services.list` 选择。
+Web 管理界面改用官方 `luci-nginx` 集合，并通过 `packages/nginx.list` 选择
+`nginx-ssl` 与 `nginx-mod-stream`，移除 `uhttpd` 和 `uhttpd-mod-ubus`。
+`nginx-mod-stream` 的固定构建参数包含 `--with-stream=dynamic`、
+`--with-stream_ssl_module` 和 `--with-stream_ssl_preread_module`；
+证书、监听端口及 stream 转发规则不在镜像中预置。
 这些是构建选择与源码实现，不是实机功能验收。`x86-ha` 引用独立
 [组件清单](../packages/x86-retained.list)；R619AC 保持基本服务范围。
 本维护分支的四个 Profile 都选择 [HomeProxy/ddns-go 清单](../packages/proxy-ddns.list)，

@@ -8,7 +8,7 @@ HA_RETAINED_LIST=${HA_RETAINED_LIST:-/etc/firmware-ha/retained-services}
 if [ -f "$HA_RETAINED_LIST" ]; then
     while IFS= read -r service || [ -n "$service" ]; do
         case "$service" in ''|'#'*) continue;; *[!a-zA-Z0-9_-]*) exit 1;; esac
-        case "$service" in network|firewall|dropbear|dnsmasq|odhcpd|rpcd|uhttpd|sysntpd|boot|system|cron|done|led|sysctl|sysfixtime|urandom_seed|log|logd|ubus|ubusd) exit 1;; esac
+        case "$service" in network|firewall|dropbear|dnsmasq|odhcpd|rpcd|uhttpd|nginx|sysntpd|boot|system|cron|done|led|sysctl|sysfixtime|urandom_seed|log|logd|ubus|ubusd) exit 1;; esac
     done < "$HA_RETAINED_LIST"
 fi
 "$HA_INIT/keepalived" disable

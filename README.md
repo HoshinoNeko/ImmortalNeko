@@ -60,6 +60,11 @@ ZeroTier、FRP 客户端、HomeProxy/Sing-box、keepalived。WireGuard 由 netif
 curl 和 OpenSSH SFTP server；共享目录、远程存储和凭据仍须在设备本地配置。
 `packages/storage-drivers.list` 为四个镜像启用 AHCI（覆盖 ASMedia ASM1061 SATA 桥）
 和 USB 3.0 xHCI；R619AC 的板载 USB3 控制器同时由目标默认包启用。
+Web 管理界面由 `uhttpd` 切换为 nginx：`packages/nginx.list` 选择 `luci-nginx`、
+`nginx-ssl` 和 `nginx-mod-stream`，并移除 `uhttpd`/`uhttpd-mod-ubus`。
+`nginx-ssl` 提供 HTTP SSL 模块和 OpenSSL 支持；`nginx-mod-stream` 同时构建
+stream、stream_ssl 和 stream_ssl_preread 动态模块。管理员证书、UCI 监听端口和
+stream 转发规则仍需在设备本地配置；刷机后默认访问 HTTPS，详见 [nginx 与 LuCI](docs/nginx.md)。
 `x86-ha` 另通过 `packages/x86-retained.list` 显式选择已有方案的旧插件与翻译，包括 Socat/PPTP 页面、
 下载/存储/打印服务、多 WAN 管理、原有主题、bonding、系统 NTP 和 Tailscale。
 根分区设为2048MiB，x86-basic 仍为512MiB；R619AC 保持基本服务范围。

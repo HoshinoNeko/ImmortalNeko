@@ -1,0 +1,22 @@
+from scripts.fwlib import profile, requested_config
+import unittest
+
+
+PROFILES = ('x86-basic', 'x86-ha', 'r619ac-basic', 'r619ac-ha')
+
+
+class WebServerTests(unittest.TestCase):
+    def test_all_profiles_replace_uhttpd_with_nginx(self):
+        for name in PROFILES:
+            config = requested_config(profile(name))
+            for package in ('luci-nginx', 'nginx-ssl', 'nginx-mod-stream'):
+                self.assertEqual(config['CONFIG_PACKAGE_'+package], 'y', (name, package))
+            for package in ('uhttpd', 'uhttpd-mod-ubus'):
+                self.assertEqual(config['CONFIG_PACKAGE_'+package], 'n', (name, package))
+            self.assertNotIn('CONFIG_PACKAGE_luci', config)
+
+    def test_rsync_and_rclone_remain_selected_with_nginx(self):
+        for name in PROFILES:
+            config = requested_config(profile(name))
+            for package in ('rsync', 'rclone', 'luci-app-rclone'):
+                self.assertEqual(config['CONFIG_PACKAGE_'+package], 'y', (name, package))

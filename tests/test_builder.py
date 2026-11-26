@@ -72,12 +72,12 @@ class BuilderTests(unittest.TestCase):
         from scripts.artifacts import verify_outputs
         with tempfile.TemporaryDirectory() as d:
             t=Path(d);(t/'image.bin').write_bytes(b'firmware')
-            (t/'image.manifest').write_text('luci - 1\n')
+            (t/'image.manifest').write_text('luci-i18n-base-zh-cn - 1\n')
             p=profile('x86-basic');p['required_artifacts']=['image.bin','*.manifest']
             p['packages']=['packages/base.list']
             with self.assertRaisesRegex(BuildError,'ca-bundle'):
                 verify_outputs(t,p)
-            (t/'image.manifest').write_text('luci - 1\nca-bundle - 1\nluci-i18n-base-zh-cn - 1\n')
+            (t/'image.manifest').write_text('ca-bundle - 1\nluci-i18n-base-zh-cn - 1\n')
             verify_outputs(t,p)
     def test_missing_image_is_fatal(self):
         from scripts.artifacts import verify_outputs

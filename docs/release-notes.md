@@ -5,6 +5,8 @@ rsync, curl and the OpenSSH SFTP server. Proxy nodes, DDNS domains, shares, remo
 and credentials must be configured locally and are not embedded in the images.
 The upstream Vantage dashboard is selected; the custom VLAN/AC collector is not included.
 All images enable AHCI for ASMedia ASM1061 SATA bridges and the USB 3.0 xHCI stack.
+LuCI is served by nginx instead of uhttpd, with nginx-ssl and nginx-mod-stream
+(stream SSL and SSL preread) available; certificates and forward rules are local.
 
 Installation and HA deployment require the hardware and topology checks in README.md.
 LEDE 18.06 configuration must be migrated, not blindly restored. HA is disabled

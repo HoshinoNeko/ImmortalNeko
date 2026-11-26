@@ -17,7 +17,8 @@
     "packages/ha.list",
     "packages/proxy-ddns.list",
     "packages/file-services.list",
-    "packages/storage-drivers.list"
+    "packages/storage-drivers.list",
+    "packages/nginx.list"
   ],
   "overlays": [
     "files/common",
