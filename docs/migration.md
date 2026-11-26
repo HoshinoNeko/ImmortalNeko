@@ -272,11 +272,12 @@ R619AC 基本配置不含此服务；若需双机接管，要在两端另行安�
 ## 驱动与服务文件补充清单
 
 已根据实时安装清单为 x86-ha 独立选择27项网卡、USB及存储模块名，见
-[驱动计划](../migration/driver-plan.json)。两种 x86 Profile 另通过
-`packages/x86-storage.list` 加入 `kmod-ata-ahci` 和 `kmod-usb3`，
-分别覆盖 ASMedia ASM1061 PCIe SATA 桥和 USB 3.0 xHCI。它们按锁定源的新内核重新编译，
-不复制旧 .ko，也不应用到 R619AC。现役设备具体使用哪个模块、MMC/SDHCI 是否承担启动盘、
-全部硬件是否可用，仍需驱动绑定信息和启动验证，不能仅凭安装清单推断。
+[驱动计划](../migration/driver-plan.json)。四个 Profile 另通过
+`packages/storage-drivers.list` 加入 `kmod-ata-ahci` 和 `kmod-usb3`，
+分别覆盖 ASMedia ASM1061 PCIe SATA 桥和 USB 3.0 xHCI；R619AC 的 PCIe 链路和
+USB3 控制器已在实际启动日志中出现，AHCI 绑定仍需新镜像验证。它们按锁定源的新内核重新编译，
+不复制旧 .ko。现役设备具体使用哪个模块、MMC/SDHCI 是否承担启动盘、全部硬件是否可用，
+仍需驱动绑定信息和启动验证，不能仅凭安装清单推断。
 
 `/etc/config` 归档不包含所有 VPN 证书、私钥、节点身份或应用数据。
 采集器新增可选的元数据补充命令：

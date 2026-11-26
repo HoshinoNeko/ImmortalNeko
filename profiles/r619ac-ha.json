@@ -16,7 +16,8 @@
     "packages/l2-vpn.list",
     "packages/ha.list",
     "packages/proxy-ddns.list",
-    "packages/file-services.list"
+    "packages/file-services.list",
+    "packages/storage-drivers.list"
   ],
   "overlays": [
     "files/common",

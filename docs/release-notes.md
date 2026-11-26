@@ -4,7 +4,7 @@ All profiles include HomeProxy/Sing-box, ddns-go, Samba4, the file manager, rclo
 rsync, curl and the OpenSSH SFTP server. Proxy nodes, DDNS domains, shares, remotes
 and credentials must be configured locally and are not embedded in the images.
 The upstream Vantage dashboard is selected; the custom VLAN/AC collector is not included.
-x86 images also enable AHCI for ASMedia ASM1061 SATA bridges and the USB 3.0 xHCI stack.
+All images enable AHCI for ASMedia ASM1061 SATA bridges and the USB 3.0 xHCI stack.
 
 Installation and HA deployment require the hardware and topology checks in README.md.
 LEDE 18.06 configuration must be migrated, not blindly restored. HA is disabled

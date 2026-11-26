@@ -16,7 +16,7 @@
     "packages/ha.list",
     "packages/proxy-ddns.list",
     "packages/file-services.list",
-    "packages/x86-storage.list",
+    "packages/storage-drivers.list",
     "packages/x86-retained.list",
     "packages/x86-drivers.list"
   ],

@@ -13,7 +13,7 @@
     "packages/dashboard.list",
     "packages/proxy-ddns.list",
     "packages/file-services.list",
-    "packages/x86-storage.list"
+    "packages/storage-drivers.list"
   ],
   "overlays": [
     "files/common",

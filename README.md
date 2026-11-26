@@ -58,8 +58,8 @@ ZeroTier、FRP 客户端、HomeProxy/Sing-box、keepalived。WireGuard 由 netif
 凭据须刷机后在设备本地填写。
 四个 Profile 还通过 `packages/file-services.list` 选择 Samba4、文件管理器、rclone、rsync、
 curl 和 OpenSSH SFTP server；共享目录、远程存储和凭据仍须在设备本地配置。
-`x86-storage.list` 为两种 x86 镜像启用 AHCI（覆盖 ASMedia ASM1061 SATA 桥）和 USB 3.0 xHCI；
-R619AC 不加入这两个 PCI/USB 驱动。
+`packages/storage-drivers.list` 为四个镜像启用 AHCI（覆盖 ASMedia ASM1061 SATA 桥）
+和 USB 3.0 xHCI；R619AC 的板载 USB3 控制器同时由目标默认包启用。
 `x86-ha` 另通过 `packages/x86-retained.list` 显式选择已有方案的旧插件与翻译，包括 Socat/PPTP 页面、
 下载/存储/打印服务、多 WAN 管理、原有主题、bonding、系统 NTP 和 Tailscale。
 根分区设为2048MiB，x86-basic 仍为512MiB；R619AC 保持基本服务范围。
@@ -80,7 +80,7 @@ Turbo ACC 使用本地中文页面管理实际防火墙卸载、BBR 与官方 DN
 BBR 关闭时按记录恢复原算法，DNSProxy 默认关闭且无公共上游预设；详见 [加速配置迁移](docs/migration.md#turbo-acc-加速配置迁移)。
 Server酱由固定 Feed 中的 WeChatPush 及中文界面替代，默认关闭；通知规则及凭据须在设备本地重新配置。
 `packages/x86-drivers.list` 选择当前 x86 已安装的27项网卡/USB/存储模块名，按新内核重新编译；
-另有 `packages/x86-storage.list` 显式加入 ASM1061 所需的 AHCI 和 USB 3.0 xHCI 驱动。
+另有 `packages/storage-drivers.list` 显式加入 ASM1061 所需的 AHCI 和 USB 3.0 xHCI 驱动。
 源码定义存在不代表当前硬件绑定或启动已经验证。
 
 `p2w_r619ac-128m` 的 128M 是 **128 MiB NAND 闪存**；用户已确认 **512 MiB RAM**。

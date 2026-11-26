@@ -18,12 +18,8 @@ class FileServicesTests(unittest.TestCase):
             self.assertEqual(config['CONFIG_PACKAGE_luci-app-rclone_INCLUDE_rclone-webui'], 'n')
             self.assertEqual(config['CONFIG_PACKAGE_luci-app-rclone_INCLUDE_rclone-ng'], 'n')
 
-    def test_x86_builds_add_asm1061_ahci_and_usb3_drivers(self):
-        for name in ('x86-basic', 'x86-ha'):
+    def test_all_builds_add_asm1061_ahci_and_usb3_drivers(self):
+        for name in PROFILES:
             config = requested_config(profile(name))
             self.assertEqual(config['CONFIG_PACKAGE_kmod-ata-ahci'], 'y')
             self.assertEqual(config['CONFIG_PACKAGE_kmod-usb3'], 'y')
-        for name in ('r619ac-basic', 'r619ac-ha'):
-            config = requested_config(profile(name))
-            self.assertNotIn('CONFIG_PACKAGE_kmod-ata-ahci', config)
-            self.assertNotIn('CONFIG_PACKAGE_kmod-usb3', config)

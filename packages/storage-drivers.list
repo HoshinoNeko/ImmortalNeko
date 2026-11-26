@@ -1,0 +1,4 @@
+# AHCI SATA (including ASMedia ASM1061 PCIe bridges) and USB 3.0 xHCI.
+# R619AC also enables its on-SoC USB3 controller through the target defaults.
+kmod-ata-ahci
+kmod-usb3
