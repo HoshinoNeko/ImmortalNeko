@@ -89,7 +89,8 @@ R619AC 当前不可访问，硬件与运行功能尚未验证。
 `luci-app-filemanager` 提供文件上传/下载；Samba4、rclone、rsync、curl 和 SFTP server
 由共享的 `packages/file-services.list` 选择。
 Web 管理界面改用官方 `luci-nginx` 集合，并通过 `packages/nginx.list` 选择
-`nginx-ssl` 与 `nginx-mod-stream`，移除 `uhttpd` 和 `uhttpd-mod-ubus`。
+`nginx-ssl` 与 `nginx-mod-stream`，关闭目标默认的 `luci`、`default-settings-chn`
+并移除 `uhttpd` 和 `uhttpd-mod-ubus`。
 `nginx-mod-stream` 的固定构建参数包含 `--with-stream=dynamic`、
 `--with-stream_ssl_module` 和 `--with-stream_ssl_preread_module`；
 证书、监听端口及 stream 转发规则不在镜像中预置。

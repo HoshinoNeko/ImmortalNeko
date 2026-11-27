@@ -7,6 +7,7 @@
 - `nginx-mod-stream`：动态 `stream` 模块，同时构建 `stream_ssl` 和
   `stream_ssl_preread`，可用于 SNI 预读和 TLS 透传
 - 移除 `uhttpd` 和 `uhttpd-mod-ubus`
+- 关闭目标默认的 `luci` 和 `default-settings-chn`，否则它们会重新拉回 uhttpd
 
 `packages/nginx.list` 由四个 Profile 共同引用。`/etc/config/nginx` 默认由
 `nginx-util` 生成：LAN 在 443 端口提供 HTTPS，80 端口重定向到 HTTPS，首次启动使用
