@@ -1,4 +1,5 @@
 # Keep upstream hardware defaults and default LuCI theme.
 # The LuCI web server collection is selected through packages/nginx.list.
 luci-i18n-base-zh-cn
+default-settings-chn
 ca-bundle

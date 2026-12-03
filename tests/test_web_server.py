@@ -11,8 +11,9 @@ class WebServerTests(unittest.TestCase):
             config = requested_config(profile(name))
             for package in ('luci-nginx', 'nginx-ssl', 'nginx-mod-stream'):
                 self.assertEqual(config['CONFIG_PACKAGE_'+package], 'y', (name, package))
-            for package in ('luci', 'default-settings-chn', 'uhttpd', 'uhttpd-mod-ubus'):
+            for package in ('luci', 'uhttpd', 'uhttpd-mod-ubus'):
                 self.assertEqual(config['CONFIG_PACKAGE_'+package], 'n', (name, package))
+            self.assertEqual(config['CONFIG_PACKAGE_default-settings-chn'], 'y', name)
 
     def test_chinese_translation_build_is_enabled(self):
         for name in PROFILES:

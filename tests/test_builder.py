@@ -77,7 +77,7 @@ class BuilderTests(unittest.TestCase):
             p['packages']=['packages/base.list']
             with self.assertRaisesRegex(BuildError,'ca-bundle'):
                 verify_outputs(t,p)
-            (t/'image.manifest').write_text('ca-bundle - 1\nluci-i18n-base-zh-cn - 1\n')
+            (t/'image.manifest').write_text('ca-bundle - 1\ndefault-settings-chn - 1\nluci-i18n-base-zh-cn - 1\n')
             verify_outputs(t,p)
     def test_missing_image_is_fatal(self):
         from scripts.artifacts import verify_outputs

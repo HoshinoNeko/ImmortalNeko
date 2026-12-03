@@ -1,0 +1,11 @@
+--- a/package/emortal/default-settings/Makefile
++++ b/package/emortal/default-settings/Makefile
+@@ -16,7 +16,7 @@
+   SECTION:=luci
+   CATEGORY:=LuCI
+   TITLE:=LuCI support for Default Settings
+-  DEPENDS:=+luci
++  DEPENDS:=+luci-base
+   PKGARCH:=all
+ endef
+ 

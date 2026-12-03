@@ -61,8 +61,9 @@ curl 和 OpenSSH SFTP server；共享目录、远程存储和凭据仍须在设�
 `packages/storage-drivers.list` 为四个镜像启用 AHCI（覆盖 ASMedia ASM1061 SATA 桥）
 和 USB 3.0 xHCI；R619AC 的板载 USB3 控制器同时由目标默认包启用。
 Web 管理界面由 `uhttpd` 切换为 nginx：`packages/nginx.list` 选择 `luci-nginx`、
-`nginx-ssl` 和 `nginx-mod-stream`，并关闭目标默认的 `luci`/`default-settings-chn`
-以及 `uhttpd`/`uhttpd-mod-ubus`，避免默认集合重新拉回 uhttpd。
+`nginx-ssl` 和 `nginx-mod-stream`，并关闭目标默认的 `luci` 及
+`uhttpd`/`uhttpd-mod-ubus`。源码补丁把默认的 `default-settings-chn` 依赖从
+`luci` 改为 `luci-base`，保留中文本地化默认值但不再拉回 uhttpd。
 由于不再选择 `luci` 元包，四个 Profile 通过 `config/luci.config` 显式启用
 `CONFIG_LUCI_LANG_zh_Hans`，确保中文翻译包仍会生成。
 `nginx-ssl` 提供 HTTP SSL 模块和 OpenSSL 支持；`nginx-mod-stream` 同时构建

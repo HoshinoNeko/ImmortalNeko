@@ -7,7 +7,8 @@
 - `nginx-mod-stream`：动态 `stream` 模块，同时构建 `stream_ssl` 和
   `stream_ssl_preread`，可用于 SNI 预读和 TLS 透传
 - 移除 `uhttpd` 和 `uhttpd-mod-ubus`
-- 关闭目标默认的 `luci` 和 `default-settings-chn`，否则它们会重新拉回 uhttpd
+- 关闭目标默认的 `luci`，否则它会重新拉回 uhttpd
+- 源码补丁将 `default-settings-chn` 的依赖改为 `luci-base`，保留中文默认值
 
 `packages/nginx.list` 由四个 Profile 共同引用。由于不再选择 `luci` 元包，
 `config/luci.config` 显式设置 `CONFIG_LUCI_LANG_zh_Hans=y`，否则中文 LuCI

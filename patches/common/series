@@ -1,2 +1,4 @@
 # One relative patch path per line; applied in order.
 010-ha-service-guards.patch
+020-drop-default-luci.patch
+030-default-settings-without-uhttpd.patch
