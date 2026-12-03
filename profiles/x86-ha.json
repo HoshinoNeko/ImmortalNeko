@@ -7,7 +7,8 @@
     "config/x86.config",
     "config/proxy.config",
     "config/x86-retained.config",
-    "config/file-services.config"
+    "config/file-services.config",
+    "config/luci.config"
   ],
   "packages": [
     "packages/base.list",

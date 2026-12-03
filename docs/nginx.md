@@ -9,7 +9,9 @@
 - 移除 `uhttpd` 和 `uhttpd-mod-ubus`
 - 关闭目标默认的 `luci` 和 `default-settings-chn`，否则它们会重新拉回 uhttpd
 
-`packages/nginx.list` 由四个 Profile 共同引用。`/etc/config/nginx` 默认由
+`packages/nginx.list` 由四个 Profile 共同引用。由于不再选择 `luci` 元包，
+`config/luci.config` 显式设置 `CONFIG_LUCI_LANG_zh_Hans=y`，否则中文 LuCI
+翻译包不会被定义。`/etc/config/nginx` 默认由
 `nginx-util` 生成：LAN 在 443 端口提供 HTTPS，80 端口重定向到 HTTPS，首次启动使用
 自签名证书。刷机后请访问：
 

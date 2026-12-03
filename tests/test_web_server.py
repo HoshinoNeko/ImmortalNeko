@@ -14,6 +14,11 @@ class WebServerTests(unittest.TestCase):
             for package in ('luci', 'default-settings-chn', 'uhttpd', 'uhttpd-mod-ubus'):
                 self.assertEqual(config['CONFIG_PACKAGE_'+package], 'n', (name, package))
 
+    def test_chinese_translation_build_is_enabled(self):
+        for name in PROFILES:
+            config = requested_config(profile(name))
+            self.assertEqual(config['CONFIG_LUCI_LANG_zh_Hans'], 'y', name)
+
     def test_rsync_and_rclone_remain_selected_with_nginx(self):
         for name in PROFILES:
             config = requested_config(profile(name))

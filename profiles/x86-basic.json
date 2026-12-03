@@ -6,7 +6,8 @@
   "fragments": [
     "config/x86.config",
     "config/proxy.config",
-    "config/file-services.config"
+    "config/file-services.config",
+    "config/luci.config"
   ],
   "packages": [
     "packages/base.list",

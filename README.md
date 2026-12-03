@@ -63,6 +63,8 @@ curl 和 OpenSSH SFTP server；共享目录、远程存储和凭据仍须在设�
 Web 管理界面由 `uhttpd` 切换为 nginx：`packages/nginx.list` 选择 `luci-nginx`、
 `nginx-ssl` 和 `nginx-mod-stream`，并关闭目标默认的 `luci`/`default-settings-chn`
 以及 `uhttpd`/`uhttpd-mod-ubus`，避免默认集合重新拉回 uhttpd。
+由于不再选择 `luci` 元包，四个 Profile 通过 `config/luci.config` 显式启用
+`CONFIG_LUCI_LANG_zh_Hans`，确保中文翻译包仍会生成。
 `nginx-ssl` 提供 HTTP SSL 模块和 OpenSSL 支持；`nginx-mod-stream` 同时构建
 stream、stream_ssl 和 stream_ssl_preread 动态模块。管理员证书、UCI 监听端口和
 stream 转发规则仍需在设备本地配置；刷机后默认访问 HTTPS，详见 [nginx 与 LuCI](docs/nginx.md)。
