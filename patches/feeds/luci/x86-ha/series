@@ -1,2 +1,3 @@
 030-retained-defaults.patch
 040-wechatpush-retention.patch
+050-aria2-nginx.patch

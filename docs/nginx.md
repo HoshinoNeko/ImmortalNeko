@@ -9,6 +9,7 @@
 - 移除 `uhttpd` 和 `uhttpd-mod-ubus`
 - 关闭目标默认的 `luci`，否则它会重新拉回 uhttpd
 - 源码补丁将 `default-settings-chn` 的依赖改为 `luci-base`，保留中文默认值
+- `luci-app-aria2` 的 AriaNg 前端改用 `ariang-nginx`，不再选择依赖 uhttpd 的 `ariang`
 
 `packages/nginx.list` 由四个 Profile 共同引用。由于不再选择 `luci` 元包，
 `config/luci.config` 显式设置 `CONFIG_LUCI_LANG_zh_Hans=y`，否则中文 LuCI

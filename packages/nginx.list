@@ -7,5 +7,6 @@ nginx-ssl
 nginx-mod-stream
 # Remove the target defaults that pull the uhttpd-based LuCI collection.
 -luci
+-ariang
 -uhttpd
 -uhttpd-mod-ubus

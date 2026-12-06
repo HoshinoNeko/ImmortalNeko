@@ -91,7 +91,8 @@ R619AC 当前不可访问，硬件与运行功能尚未验证。
 Web 管理界面改用官方 `luci-nginx` 集合，并通过 `packages/nginx.list` 选择
 `nginx-ssl` 与 `nginx-mod-stream`，关闭目标默认的 `luci` 并移除 `uhttpd`
 和 `uhttpd-mod-ubus`；源码补丁把 `default-settings-chn` 的依赖改为 `luci-base`，
-保留中文默认设置而不重新引入 uhttpd。
+保留中文默认设置而不重新引入 uhttpd；`luci-app-aria2` 同时切换到 `ariang-nginx`，
+避免默认 `ariang` 包依赖 uhttpd。
 `nginx-mod-stream` 的固定构建参数包含 `--with-stream=dynamic`、
 `--with-stream_ssl_module` 和 `--with-stream_ssl_preread_module`；
 证书、监听端口及 stream 转发规则不在镜像中预置。
