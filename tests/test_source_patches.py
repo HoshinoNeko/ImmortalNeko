@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts.fwlib import BuildError
+from scripts.fwlib import BuildError, ROOT
 from scripts.sources import apply_patches
 
 
@@ -24,6 +24,13 @@ class SourcePatchTests(unittest.TestCase):
     def apply(self):
         with patch('scripts.sources.ROOT',self.root),patch('scripts.sources.locked_repos',return_value=({},[{'name':'luci'}])):
             apply_patches(self.src,{'name':'x86-ha'})
+
+    def test_repository_patches_are_syntactically_valid(self):
+        for patch in sorted((ROOT/'patches').rglob('*.patch')):
+            result = subprocess.run(['git', 'apply', '--numstat', str(patch)],
+                                    text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0,
+                             str(patch.relative_to(ROOT))+': '+result.stderr)
 
     def test_main_and_feed_patch_series_apply_in_their_own_trees(self):
         feed=self.src/'feeds/luci';feed.mkdir(parents=True)

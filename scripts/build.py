@@ -23,6 +23,12 @@ def validate():
             scan_tree(ROOT/directory)
     for directory in ('patches', 'local-packages', 'themes'):
         scan_tree(ROOT/directory)
+    for patch in sorted((ROOT/'patches').rglob('*.patch')):
+        result = subprocess.run(['git', 'apply', '--numstat', str(patch)], cwd=ROOT,
+                                text=True, capture_output=True)
+        if result.returncode:
+            raise BuildError('Corrupt patch '+str(patch.relative_to(ROOT))+': '+
+                             result.stderr.strip())
     print('Configuration structure, dependency locks and firmware input scan passed')
 
 def main():
