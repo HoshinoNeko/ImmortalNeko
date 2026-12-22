@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import select
@@ -37,6 +38,15 @@ class UURemotePackageTests(unittest.TestCase):
         self.assertIn('uuremote-lite-0.2.72-r3-linux-x86_64.tar.gz', makefile)
         self.assertIn('uuremote-lite-0.2.72-r3-linux-armv7.tar.gz', makefile)
         self.assertIn('# call BuildPackage - OpenWrt buildroot signature', makefile)
+        for name, digest in (
+            ('uuremote-lite-0.2.72-r3-linux-x86_64.tar.gz',
+             'e4c312a0b08b8169b67631053eea652aa93f3f78ead424b6b402ef426d390153'),
+            ('uuremote-lite-0.2.72-r3-linux-armv7.tar.gz',
+             '577fe3ce7072b6b517110c445a10409acd2f406049843b71cc96c648d35ca690'),
+        ):
+            path = ROOT / 'vendor/uuremote-lite' / name
+            self.assertTrue(path.is_file(), name)
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
 
     def test_local_metadata_and_scripts_are_valid(self):
         for path in (APP / 'root/usr/share/luci/menu.d/luci-app-uuremote.json',

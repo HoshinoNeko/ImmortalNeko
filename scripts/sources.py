@@ -29,6 +29,12 @@ def prepare_source(work):
     run(['git', 'fetch', '--depth=1', 'origin', lock['commit']], src)
     run(['git', 'checkout', '--detach', 'FETCH_HEAD'], src)
     (work/'downloads').mkdir(exist_ok=True)
+    # Copy project-owned prebuilt archives before make download checks its hashes.
+    vendor = ROOT/'vendor'
+    if vendor.is_dir():
+        for artifact in sorted(vendor.rglob('*')):
+            if artifact.is_file():
+                shutil.copy2(artifact, work/'downloads'/artifact.name)
     (src/'dl').symlink_to(work/'downloads', target_is_directory=True)
     from scripts.build_accel import bind_go_cache
     bind_go_cache(src, work)

@@ -6,7 +6,9 @@
 - x86_64：`uuremote-lite-0.2.72-r3-linux-x86_64.tar.gz`
 - armv7：`uuremote-lite-0.2.72-r3-linux-armv7.tar.gz`
 
-包 Makefile 按目标架构选择对应压缩包，并固定源地址与 SHA256。二进制解压后安装为
+包 Makefile 按目标架构选择对应压缩包，并固定源地址与 SHA256。由于用户提供的临时下载
+链接会过期，两个原包已保存在 `vendor/uuremote-lite/`，`prepare` 阶段会先把它们复制到
+构建下载目录，`make download` 校验 SHA256 后直接复用。二进制解压后安装为
 `/usr/bin/uuremote-lite`，不复制旧 `.ko` 或运行时依赖。
 
 ## 功能

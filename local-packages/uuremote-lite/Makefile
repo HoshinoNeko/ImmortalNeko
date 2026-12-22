@@ -5,14 +5,16 @@ PKG_VERSION:=0.2.72
 PKG_RELEASE:=3
 PKG_LICENSE:=GPL-3.0-or-later
 
+# The original archive is also vendored under vendor/uuremote-lite/; prepare
+# copies it into .work/downloads so temporary upstream links are not required.
 ifeq ($(ARCH),x86_64)
   UU_TARBALL:=uuremote-lite-0.2.72-r3-linux-x86_64.tar.gz
-  UU_TARBALL_URL:=https://tmp.cheng.pet/c1161e1da330f985a9d931c55ddcc58feb7459a8fd183b85/uuremote-lite-0.2.72-r3-linux-x86_64.tar.gz
+  UU_TARBALL_URL:=https://tmp.cheng.pet/c1161e1da330f985a9d931c55ddcc58feb7459a8fd183b85/
   UU_TARBALL_HASH:=e4c312a0b08b8169b67631053eea652aa93f3f78ead424b6b402ef426d390153
   UU_TARBALL_ARCH:=x86_64
 else
   UU_TARBALL:=uuremote-lite-0.2.72-r3-linux-armv7.tar.gz
-  UU_TARBALL_URL:=https://tmp.cheng.pet/10f544a44ad02a9e24a332141e6829debb2c2836c35452e7/uuremote-lite-0.2.72-r3-linux-armv7.tar.gz
+  UU_TARBALL_URL:=https://tmp.cheng.pet/10f544a44ad02a9e24a332141e6829debb2c2836c35452e7/
   UU_TARBALL_HASH:=577fe3ce7072b6b517110c445a10409acd2f406049843b71cc96c648d35ca690
   UU_TARBALL_ARCH:=armv7
 endif
