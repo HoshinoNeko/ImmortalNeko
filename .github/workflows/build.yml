@@ -27,7 +27,7 @@ permissions:
   contents: read
 concurrency:
   group: firmware-${{ github.ref }}-${{ inputs.profile }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  cancel-in-progress: false
 jobs:
   check:
     uses: ./.github/workflows/ci.yml
