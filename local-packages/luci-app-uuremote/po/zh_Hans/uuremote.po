@@ -1,0 +1,415 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: ImmortalNeko 1.0\n"
+"PO-Revision-Date: 2026-12-22 00:00+0800\n"
+"Last-Translator: ImmortalNeko contributors\n"
+"Language-Team: Simplified Chinese\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Account"
+msgstr "账号"
+
+msgid "Action"
+msgstr "操作"
+
+msgid "Actions"
+msgstr "操作"
+
+msgid "Attach"
+msgstr "接入"
+
+msgid "Autostart disabled"
+msgstr "已关闭自启动"
+
+msgid "Autostart enabled"
+msgstr "已开启自启动"
+
+msgid "Available"
+msgstr "可用"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Cannot list devices:"
+msgstr "无法获取设备列表："
+
+msgid "Cannot list directory:"
+msgstr "无法列出目录："
+
+msgid "Cannot list terminal sessions:"
+msgstr "无法获取终端会话："
+
+msgid "Cannot start forwarding:"
+msgstr "无法启动端口转发："
+
+msgid "Cannot start terminal:"
+msgstr "无法启动终端："
+
+msgid "Choose a local file first."
+msgstr "请先选择本地文件。"
+
+msgid "Clear history"
+msgstr "清空历史"
+
+msgid "Configured"
+msgstr "已配置"
+
+msgid "Confirmed. Completing sign-in…"
+msgstr "已确认，正在完成登录…"
+
+msgid "Detail"
+msgstr "详情"
+
+msgid "Device"
+msgstr "设备"
+
+msgid "Device ID"
+msgstr "设备 ID"
+
+msgid "Direction"
+msgstr "方向"
+
+msgid "Directory"
+msgstr "目录"
+
+msgid "Disable autostart"
+msgstr "关闭自启动"
+
+msgid "Disabled"
+msgstr "已禁用"
+
+msgid "Download"
+msgstr "下载"
+
+msgid "Download failed:"
+msgstr "下载失败："
+
+msgid "Download from remote device"
+msgstr "从远端设备下载"
+
+msgid "Downloaded:"
+msgstr "已下载："
+
+msgid "Downloading:"
+msgstr "正在下载："
+
+msgid "Enable autostart"
+msgstr "开启自启动"
+
+msgid "Enabled"
+msgstr "已启用"
+
+msgid "Enter a remote directory and list its contents."
+msgstr "输入远端目录并列出内容。"
+
+msgid "Enter the remote destination path."
+msgstr "输入远端目标路径。"
+
+msgid "Enter the remote file path."
+msgstr "输入远端文件路径。"
+
+msgid "File"
+msgstr "文件"
+
+msgid "File transfer"
+msgstr "文件传输"
+
+msgid "Files are exchanged between the browser and the selected remote device through this router. Large files use chunked RPC and a temporary file under RAM."
+msgstr "文件通过本路由器在浏览器与所选远端设备之间传输。大文件使用分块 RPC 和内存临时文件。"
+
+msgid "Force TURN over TCP/TLS 443"
+msgstr "强制通过 TCP/TLS 443 中转"
+
+msgid "Force TURN over UDP"
+msgstr "强制通过 UDP 中转"
+
+msgid "Forward a TCP service reachable by the selected remote device to 127.0.0.1 on this router. Standard mode lets UU choose the path; TLS 443 and UDP force a TURN relay mode."
+msgstr "将所选远端设备可访问的 TCP 服务转发到本路由器的 127.0.0.1。标准模式由 UU 选择路径；TLS 443 和 UDP 会强制使用 TURN 中转。"
+
+msgid "History"
+msgstr "历史记录"
+
+msgid "Host (controlled mode)"
+msgstr "被控端（主机模式）"
+
+msgid "Host autostart"
+msgstr "被控端自启动"
+
+msgid "Host restarted"
+msgstr "被控端已重启"
+
+msgid "Host started"
+msgstr "被控端已启动"
+
+msgid "Host stopped"
+msgstr "被控端已停止"
+
+msgid "Item"
+msgstr "项目"
+
+msgid "Label"
+msgstr "标签"
+
+msgid "List directory"
+msgstr "列出目录"
+
+msgid "List remote sessions"
+msgstr "列出远端会话"
+
+msgid "Local listener"
+msgstr "本地监听"
+
+msgid "Local name"
+msgstr "本地文件名"
+
+msgid "Local port"
+msgstr "本地端口"
+
+msgid "Local port forwarding"
+msgstr "本地端口转发"
+
+msgid "Login"
+msgstr "登录"
+
+msgid "Missing"
+msgstr "缺失"
+
+msgid "Mode"
+msgstr "模式"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "New terminal"
+msgstr "新建终端"
+
+msgid "No active terminal gateway."
+msgstr "当前没有活动终端网关。"
+
+msgid "No active transfer jobs."
+msgstr "当前没有传输任务。"
+
+msgid "No devices found."
+msgstr "未找到设备。"
+
+msgid "No devices; sign in and refresh"
+msgstr "没有设备；请登录后刷新"
+
+msgid "No entries."
+msgstr "没有条目。"
+
+msgid "No history yet."
+msgstr "暂无历史记录。"
+
+msgid "No port forwarding jobs."
+msgstr "没有端口转发任务。"
+
+msgid "No remote terminal sessions reported."
+msgstr "未报告远端终端会话。"
+
+msgid "No structured entries; raw output is shown below."
+msgstr "没有结构化条目，下方显示原始输出。"
+
+msgid "Not signed in"
+msgstr "未登录"
+
+msgid "Not signed in. Start QR sign-in to use the host and controller features."
+msgstr "尚未登录。请先扫码登录，才能使用被控端和主控功能。"
+
+msgid "Open"
+msgstr "打开"
+
+msgid "Port forwarding"
+msgstr "端口转发"
+
+msgid "Port forwarding started."
+msgstr "端口转发已启动。"
+
+msgid "Preparing upload…"
+msgstr "正在准备上传…"
+
+msgid "QR code for login"
+msgstr "登录二维码"
+
+msgid "QR sign-in"
+msgstr "扫码登录"
+
+msgid "Raw directory output"
+msgstr "目录原始输出"
+
+msgid "Raw session output"
+msgstr "会话原始输出"
+
+msgid "Re-scan login"
+msgstr "重新扫码登录"
+
+msgid "Refresh devices"
+msgstr "刷新设备"
+
+msgid "Refresh history"
+msgstr "刷新历史"
+
+msgid "Refresh remote sessions to list re-attachable terminals."
+msgstr "刷新远端会话以列出可重新接入的终端。"
+
+msgid "Remote destination, e.g. ~/file.bin"
+msgstr "远端目标路径，例如 ~/file.bin"
+
+msgid "Remote devices"
+msgstr "远端设备"
+
+msgid "Remote directory"
+msgstr "远端目录"
+
+msgid "Remote file path, e.g. ~/file.bin"
+msgstr "远端文件路径，例如 ~/file.bin"
+
+msgid "Remote path"
+msgstr "远端路径"
+
+msgid "Remote target"
+msgstr "远端目标"
+
+msgid "Remote target host"
+msgstr "远端目标主机"
+
+msgid "Remote target port"
+msgstr "远端目标端口"
+
+msgid "Remote terminal"
+msgstr "远端终端"
+
+msgid "Restart host"
+msgstr "重启被控端"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Scanned. Confirm the sign-in on your phone."
+msgstr "已扫码，请在手机上确认登录。"
+
+msgid "Select a device first."
+msgstr "请先选择设备。"
+
+msgid "Sending file to remote device…"
+msgstr "正在发送文件到远端设备…"
+
+msgid "Service status"
+msgstr "服务状态"
+
+msgid "Session"
+msgstr "会话"
+
+msgid "Session ID"
+msgstr "会话 ID"
+
+msgid "Sign-in cancelled."
+msgstr "已取消登录。"
+
+msgid "Sign-in failed:"
+msgstr "登录失败："
+
+msgid "Signed in"
+msgstr "已登录"
+
+msgid "Signed in."
+msgstr "已登录。"
+
+msgid "Signed in. Use “Re-scan login” to replace the account."
+msgstr "已登录。可点击“重新扫码登录”更换账号。"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Standard (automatic ICE policy)"
+msgstr "标准（自动 ICE 策略）"
+
+msgid "Start QR sign-in"
+msgstr "开始扫码登录"
+
+msgid "Start forwarding"
+msgstr "开始转发"
+
+msgid "Start host"
+msgstr "启动被控端"
+
+msgid "Started"
+msgstr "开始时间"
+
+msgid "Starting download…"
+msgstr "正在开始下载…"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Stop host"
+msgstr "停止被控端"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Terminal"
+msgstr "终端"
+
+msgid "Terminal gateway started. Open the embedded terminal below."
+msgstr "终端网关已启动，请在下方内嵌终端中操作。"
+
+msgid "These devices are listed by the UU account signed in on this router. The router host can only be controlled by the same account."
+msgstr "这些设备来自本路由器登录的 UU 账号。本机被控端也只能由同一账号控制。"
+
+msgid "Time"
+msgstr "时间"
+
+msgid "Timed out waiting for the remote file."
+msgstr "等待远端文件超时。"
+
+msgid "Transfer jobs"
+msgstr "传输任务"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "UU Remote"
+msgstr "UU 远程"
+
+msgid "UU Remote Lite combines passive host mode with an active controller. Sign in by scanning the QR code, then open remote terminals, forward remote services to this router, and transfer files in either direction."
+msgstr "UU 远程 Lite 同时提供被动被控和主动主控功能。扫码登录后，可连接远端终端、把远端服务转发到本机，并双向传输文件。"
+
+msgid "UU Remote terminal"
+msgstr "UU 远程终端"
+
+msgid "Upload"
+msgstr "上传"
+
+msgid "Upload failed:"
+msgstr "上传失败："
+
+msgid "Upload task started:"
+msgstr "上传任务已开始："
+
+msgid "Upload to remote device"
+msgstr "上传到远端设备"
+
+msgid "Uploading to router:"
+msgstr "正在上传到路由器："
+
+msgid "Waiting for QR scan with the UU Remote mobile app."
+msgstr "等待使用 UU 远程手机 App 扫码登录。"
+
+msgid "Waiting for remote device to send the file…"
+msgstr "等待远端设备发送文件…"
+
+msgid "new"
+msgstr "新建"
+
+msgid "nginx terminal proxy"
+msgstr "nginx 终端代理"
+
+msgid "ttyd terminal gateway"
+msgstr "ttyd 终端网关"

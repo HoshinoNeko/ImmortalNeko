@@ -1,0 +1,24 @@
+#!/bin/sh /etc/rc.common
+START=95
+STOP=10
+USE_PROCD=1
+
+start_service() {
+    local state=/etc/uuremote-lite
+    local enabled
+    enabled="$(uci -q get uuremote-lite.main.host_enabled 2>/dev/null)"
+    [ "${enabled:-1}" = "1" ] || return 0
+    [ "$(id -u nobody)" -gt 0 ] || return 1
+    [ -x /usr/bin/uuremote-lite ] || return 1
+    [ -s "$state/config.json" ] || return 0
+    grep -q '"token"' "$state/config.json" 2>/dev/null || return 0
+    procd_open_instance host
+    procd_set_param command /usr/bin/uuremote-lite host
+    procd_set_param user nobody
+    procd_set_param group nogroup
+    procd_set_param env HOME="$state" UU_CONFIG="$state/config.json" SHELL=/bin/ash
+    procd_set_param respawn 3600 10 0
+    procd_set_param term_timeout 10
+    procd_set_param stderr 1
+    procd_close_instance
+}

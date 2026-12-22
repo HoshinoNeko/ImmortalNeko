@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+state=/etc/uuremote-lite
+[ ! -L "$state" ] || exit 1
+mkdir -p "$state"
+chown nobody:nogroup "$state" 2>/dev/null || true
+chmod 700 "$state"
+if [ -f "$state/config.json" ] && [ ! -L "$state/config.json" ]; then
+    chown nobody:nogroup "$state/config.json" 2>/dev/null || true
+    chmod 600 "$state/config.json"
+fi
+mkdir -p /etc/uuremote-lite-state
+chown root:root /etc/uuremote-lite-state
+chmod 700 /etc/uuremote-lite-state
+mkdir -p /var/run/uuremote-lite
+chmod 700 /var/run/uuremote-lite
+/etc/init.d/uuremote-control enable 2>/dev/null || true
+/etc/init.d/uuremote-lite enable 2>/dev/null || true
+if [ -x /etc/init.d/nginx ]; then
+    /etc/init.d/nginx reload 2>/dev/null || true
+fi
+exit 0

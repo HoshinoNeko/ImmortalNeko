@@ -1,0 +1,4 @@
+# UU Remote Lite host/controller backend and LuCI management page.
+uuremote-lite
+luci-app-uuremote
+luci-i18n-uuremote-zh-cn

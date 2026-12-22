@@ -18,7 +18,8 @@
     "packages/proxy-ddns.list",
     "packages/file-services.list",
     "packages/storage-drivers.list",
-    "packages/nginx.list"
+    "packages/nginx.list",
+    "packages/uuremote.list"
   ],
   "overlays": ["files/common", "files/r619ac-basic"],
   "required_artifacts": ["*p2w_r619ac-128m*squashfs-sysupgrade.bin", "*.manifest"]

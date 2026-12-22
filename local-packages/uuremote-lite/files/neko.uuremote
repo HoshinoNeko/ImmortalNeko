@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""rpcd executable plugin for the UU Remote Lite control daemon."""
+import codecs
+import json
+import os
+import socket
+import sys
+
+SOCKET_PATH = os.environ.get('UUREMOTE_SOCKET', '/var/run/uuremote-lite/control.sock')
+
+EMPTY = {}
+ARGS = {
+    'terminals': {'device': 'str'},
+    'terminal_start': {'device': 'str', 'session_id': 'str'},
+    'terminal_stop': {'id': 'str'},
+    'portmap_start': {'device': 'str', 'local_port': 32, 'target_host': 'str',
+                      'target_port': 32, 'mode': 'str'},
+    'portmap_stop': {'id': 'str'},
+    'file_list': {'device': 'str', 'path': 'str'},
+    'transfer_upload_start': {'device': 'str', 'remote_path': 'str', 'filename': 'str', 'size': 32},
+    'transfer_upload_chunk': {'id': 'str', 'offset': 32, 'data': 'str'},
+    'transfer_upload_commit': {'id': 'str'},
+    'transfer_download_start': {'device': 'str', 'remote_path': 'str', 'filename': 'str'},
+    'transfer_download_stat': {'id': 'str'},
+    'transfer_download_chunk': {'id': 'str', 'offset': 32},
+    'transfer_finish': {'id': 'str'},
+    'transfer_cancel': {'id': 'str'},
+}
+SCHEMA = {
+    'status': EMPTY,
+    'login_status': EMPTY,
+    'login_start': EMPTY,
+    'login_restart': EMPTY,
+    'login_cancel': EMPTY,
+    'host_start': EMPTY,
+    'host_stop': EMPTY,
+    'host_restart': EMPTY,
+    'host_enable': EMPTY,
+    'host_disable': EMPTY,
+    'devices': EMPTY,
+    'terminals': ARGS['terminals'],
+    'terminal_start': ARGS['terminal_start'],
+    'terminal_stop': ARGS['terminal_stop'],
+    'portmap_start': ARGS['portmap_start'],
+    'portmap_stop': ARGS['portmap_stop'],
+    'file_list': ARGS['file_list'],
+    'transfer_upload_start': ARGS['transfer_upload_start'],
+    'transfer_upload_chunk': ARGS['transfer_upload_chunk'],
+    'transfer_upload_commit': ARGS['transfer_upload_commit'],
+    'transfer_download_start': ARGS['transfer_download_start'],
+    'transfer_download_stat': ARGS['transfer_download_stat'],
+    'transfer_download_chunk': ARGS['transfer_download_chunk'],
+    'transfer_finish': ARGS['transfer_finish'],
+    'transfer_cancel': ARGS['transfer_cancel'],
+    'transfer_list': EMPTY,
+    'history': EMPTY,
+    'history_clear': EMPTY,
+}
+
+
+def emit(value):
+    sys.stdout.write(json.dumps(value, ensure_ascii=False) + '\n')
+    sys.stdout.flush()
+
+
+def read_args():
+    """Read one complete JSON object; rpcd keeps its stdin pipe open."""
+    decoder = json.JSONDecoder()
+    utf8 = codecs.getincrementaldecoder('utf-8')('replace')
+    text = ''
+    while True:
+        try:
+            chunk = os.read(0, 65536)
+        except OSError:
+            break
+        if not chunk:
+            break
+        text += utf8.decode(chunk)
+        stripped = text.lstrip()
+        if not stripped:
+            continue
+        try:
+            value, end = decoder.raw_decode(stripped)
+        except ValueError:
+            continue
+        if not stripped[end:].strip():
+            return value if isinstance(value, dict) else {}
+    try:
+        value = json.loads(text) if text.strip() else {}
+        return value if isinstance(value, dict) else {}
+    except ValueError:
+        raise SystemExit(1)
+
+
+def main():
+    if len(sys.argv) < 2:
+        return 2
+    if sys.argv[1] == 'list':
+        emit(SCHEMA)
+        return 0
+    if sys.argv[1] != 'call' or len(sys.argv) < 3:
+        return 2
+    method = sys.argv[2]
+    try:
+        args = read_args() if SCHEMA.get(method) else {}
+    except ValueError:
+        emit({'ok': False, 'error': 'Invalid arguments'})
+        return 0
+    try:
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        sock.settimeout(60)
+        sock.connect(SOCKET_PATH)
+        sock.sendall((json.dumps({'method': method, 'args': args}, ensure_ascii=False) + '\n').encode('utf-8'))
+        buffer = b''
+        while b'\n' not in buffer:
+            chunk = sock.recv(65536)
+            if not chunk:
+                break
+            buffer += chunk
+        sock.close()
+        if not buffer:
+            emit({'ok': False, 'error': 'Control daemon returned an empty response'})
+        else:
+            emit(json.loads(buffer.split(b'\n', 1)[0].decode('utf-8')))
+    except OSError as exc:
+        emit({'ok': False, 'error': 'Control daemon unavailable: %s' % exc})
+    except ValueError as exc:
+        emit({'ok': False, 'error': 'Invalid daemon response: %s' % exc})
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
