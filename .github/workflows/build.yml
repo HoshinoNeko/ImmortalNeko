@@ -1,5 +1,8 @@
 name: Build firmware
 on:
+  # Temporary one-shot trigger on this maintenance branch.
+  push:
+    branches: [release/homeproxy-ddns-all]
   workflow_dispatch:
     inputs:
       profile:
@@ -37,7 +40,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - id: matrix
         env:
-          PROFILE: ${{ inputs.profile }}
+          PROFILE: ${{ inputs.profile || 'all' }}
         run: |
           matrix=$(python3 scripts/build.py matrix --profile "$PROFILE")
           echo "value=$matrix" >> "$GITHUB_OUTPUT"
@@ -65,11 +68,11 @@ jobs:
         id: acceleration
         env:
           PROFILE: ${{ matrix.profile }}
-          COMPILE_JOBS: ${{ inputs.compile_jobs }}
+          COMPILE_JOBS: ${{ inputs.compile_jobs || 'auto' }}
         run: python3 scripts/build_accel.py plan --profile "$PROFILE" --jobs "$COMPILE_JOBS"
       - name: Restore shared downloads
         id: downloads-cache
-        if: inputs.use_cache
+        if: inputs.use_cache || github.event_name == 'push'
         continue-on-error: true
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
@@ -80,7 +83,7 @@ jobs:
             ${{ steps.acceleration.outputs.downloads_fallback }}
       - name: Restore target compiler cache
         id: compiler-cache
-        if: inputs.use_cache
+        if: inputs.use_cache || github.event_name == 'push'
         continue-on-error: true
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
         with:
@@ -89,7 +92,7 @@ jobs:
           restore-keys: ${{ steps.acceleration.outputs.compiler_prefix }}
       - name: Restore target Go build cache
         id: go-cache
-        if: inputs.use_cache
+        if: inputs.use_cache || github.event_name == 'push'
         continue-on-error: true
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
         with:
@@ -98,7 +101,7 @@ jobs:
           restore-keys: ${{ steps.acceleration.outputs.go_prefix }}
       - name: Import an older combined cache on the first layered build
         id: legacy-cache
-        if: inputs.use_cache && steps.downloads-cache.outputs.cache-matched-key == '' && steps.compiler-cache.outputs.cache-matched-key == ''
+        if: (inputs.use_cache || github.event_name == 'push') && steps.downloads-cache.outputs.cache-matched-key == '' && steps.compiler-cache.outputs.cache-matched-key == ''
         continue-on-error: true
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
         with:
@@ -122,7 +125,7 @@ jobs:
           set -o pipefail
           python3 scripts/build.py download --profile "$PROFILE" --jobs 4 2>&1 | tee .work/logs/download.log
       - name: Save verified downloads before compilation
-        if: inputs.use_cache && steps.downloads-cache.outputs.cache-hit != 'true'
+        if: (inputs.use_cache || github.event_name == 'push') && steps.downloads-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
         with:
@@ -145,14 +148,14 @@ jobs:
           GO_MATCHED: ${{ steps.go-cache.outputs.cache-matched-key }}
         run: python3 scripts/build_accel.py report
       - name: Save compiler cache after successful or failed compilation
-        if: always() && !cancelled() && inputs.use_cache && steps.compiler-cache.outputs.cache-hit != 'true' && (steps.compile.outcome == 'success' || steps.compile.outcome == 'failure')
+        if: always() && !cancelled() && (inputs.use_cache || github.event_name == 'push') && steps.compiler-cache.outputs.cache-hit != 'true' && (steps.compile.outcome == 'success' || steps.compile.outcome == 'failure')
         continue-on-error: true
         uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
         with:
           path: .work/ccache
           key: ${{ steps.acceleration.outputs.compiler_prefix }}${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.profile }}
       - name: Save Go cache after successful or failed compilation
-        if: always() && !cancelled() && inputs.use_cache && steps.go-cache.outputs.cache-hit != 'true' && (steps.compile.outcome == 'success' || steps.compile.outcome == 'failure')
+        if: always() && !cancelled() && (inputs.use_cache || github.event_name == 'push') && steps.go-cache.outputs.cache-hit != 'true' && (steps.compile.outcome == 'success' || steps.compile.outcome == 'failure')
         continue-on-error: true
         uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
         with:
