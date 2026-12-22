@@ -72,8 +72,9 @@ stream、stream_ssl 和 stream_ssl_preread 动态模块。管理员证书、UCI 
 stream 转发规则仍需在设备本地配置；刷机后默认访问 HTTPS，详见 [nginx 与 LuCI](docs/nginx.md)。
 四个 Profile 还通过 `packages/uuremote.list` 加入 UU 远程 Lite（`uuremote-lite`、
 `luci-app-uuremote` 和中文翻译）：支持扫码登录/重新登录、被控端 host、远端终端、
-本地端口转发、浏览器双向文件传输和操作历史；x86 使用 x86_64 二进制，R619AC 使用
-armv7 二进制。插件详情、权限边界和未验证项见 [UU 远程 Lite](docs/uuremote.md)。
+本地端口转发、浏览器双向文件传输、操作历史，以及 R3 设备壁纸上传/检查/设置，
+网页可预览当前壁纸和即将设置的壁纸；x86 使用 x86_64 二进制，R619AC 使用 armv7 二进制。
+插件详情、权限边界和未验证项见 [UU 远程 Lite](docs/uuremote.md)。
 `x86-ha` 另通过 `packages/x86-retained.list` 显式选择已有方案的旧插件与翻译，包括 Socat/PPTP 页面、
 下载/存储/打印服务、多 WAN 管理、原有主题、bonding、系统 NTP 和 Tailscale。
 根分区设为2048MiB，x86-basic 仍为512MiB；R619AC 保持基本服务范围。

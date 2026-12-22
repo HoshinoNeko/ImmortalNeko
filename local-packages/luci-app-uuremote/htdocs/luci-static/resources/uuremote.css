@@ -17,6 +17,13 @@
 .uu-page .table-wrapper { overflow-x: auto; }
 .uu-page .uu-qr { display: block; width: min(290px, 72vw); height: auto; margin: .75rem 0; padding: .6rem; background: #fff; border: 1px solid var(--border-color-medium, #d6d9de); border-radius: 8px; image-rendering: pixelated; }
 .uu-page .uu-terminal-frame { display: block; width: 100%; height: 480px; margin-top: .8rem; border: 1px solid var(--border-color-medium, #d6d9de); border-radius: 8px; background: #111; }
+.uu-page .uu-wallpaper-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: .8rem 0; }
+.uu-page .uu-wallpaper-card { padding: .8rem; border: 1px solid var(--border-color-medium, #d6d9de); border-radius: 10px; background: var(--background-color-low, #f8f9fb); }
+.uu-page .uu-wallpaper-card h4 { margin: 0 0 .6rem; }
+.uu-page .uu-wallpaper-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #111; margin-bottom: .65rem; }
+.uu-page .uu-wallpaper-empty { padding: .8rem; border: 1px dashed var(--border-color-medium, #b7bdc7); border-radius: 8px; color: var(--text-color-medium, #526177); margin-bottom: .6rem; }
+.uu-page .uu-wallpaper-meta { display: flex; justify-content: space-between; gap: .8rem; padding: .2rem 0; border-bottom: 1px solid var(--border-color-low, #e6e9ee); font-size: .9rem; }
+.uu-page .uu-wallpaper-meta strong { text-align: right; word-break: break-word; }
 .uu-page pre { max-height: 18rem; overflow: auto; padding: .6rem; background: var(--background-color-low, #f5f7fc); border-radius: 6px; }
 @media (max-width: 700px) {
     .uu-page .uu-form-grid { grid-template-columns: 1fr; }

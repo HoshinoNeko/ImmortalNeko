@@ -18,6 +18,9 @@ msgstr "操作"
 msgid "Actions"
 msgstr "操作"
 
+msgid "Applied"
+msgstr "应用时间"
+
 msgid "Attach"
 msgstr "接入"
 
@@ -33,6 +36,9 @@ msgstr "可用"
 msgid "Cancel"
 msgstr "取消"
 
+msgid "Cancel pending"
+msgstr "取消待设置"
+
 msgid "Cannot list devices:"
 msgstr "无法获取设备列表："
 
@@ -42,14 +48,35 @@ msgstr "无法列出目录："
 msgid "Cannot list terminal sessions:"
 msgstr "无法获取终端会话："
 
+msgid "Cannot preview current wallpaper:"
+msgstr "无法预览当前壁纸："
+
+msgid "Cannot preview pending wallpaper:"
+msgstr "无法预览待设置壁纸："
+
+msgid "Cannot set wallpaper:"
+msgstr "无法设置壁纸："
+
 msgid "Cannot start forwarding:"
 msgstr "无法启动端口转发："
 
 msgid "Cannot start terminal:"
 msgstr "无法启动终端："
 
+msgid "Checked"
+msgstr "检查结果"
+
+msgid "Checking wallpaper file…"
+msgstr "正在检查壁纸文件…"
+
+msgid "Choose a file to preview the wallpaper about to be set."
+msgstr "选择文件后可预览即将设置的壁纸。"
+
 msgid "Choose a local file first."
 msgstr "请先选择本地文件。"
+
+msgid "Choose a local wallpaper file first."
+msgstr "请先选择本地壁纸文件。"
 
 msgid "Clear history"
 msgstr "清空历史"
@@ -60,6 +87,9 @@ msgstr "已配置"
 msgid "Confirmed. Completing sign-in…"
 msgstr "已确认，正在完成登录…"
 
+msgid "Current wallpaper"
+msgstr "当前壁纸"
+
 msgid "Detail"
 msgstr "详情"
 
@@ -68,6 +98,9 @@ msgstr "设备"
 
 msgid "Device ID"
 msgstr "设备 ID"
+
+msgid "Device wallpaper"
+msgstr "设备壁纸"
 
 msgid "Direction"
 msgstr "方向"
@@ -135,6 +168,9 @@ msgstr "历史记录"
 msgid "Host (controlled mode)"
 msgstr "被控端（主机模式）"
 
+msgid "Host auto-sync"
+msgstr "被控端自动同步"
+
 msgid "Host autostart"
 msgstr "被控端自启动"
 
@@ -186,11 +222,17 @@ msgstr "名称"
 msgid "New terminal"
 msgstr "新建终端"
 
+msgid "New wallpaper selected. Upload and check it before setting."
+msgstr "已选择新壁纸，请上传并检查后再设置。"
+
 msgid "No active terminal gateway."
 msgstr "当前没有活动终端网关。"
 
 msgid "No active transfer jobs."
 msgstr "当前没有传输任务。"
+
+msgid "No checked pending wallpaper to set."
+msgstr "没有已检查通过的待设置壁纸。"
 
 msgid "No devices found."
 msgstr "未找到设备。"
@@ -204,6 +246,9 @@ msgstr "没有条目。"
 msgid "No history yet."
 msgstr "暂无历史记录。"
 
+msgid "No pending wallpaper."
+msgstr "当前没有待设置的壁纸。"
+
 msgid "No port forwarding jobs."
 msgstr "没有端口转发任务。"
 
@@ -212,6 +257,9 @@ msgstr "未报告远端终端会话。"
 
 msgid "No structured entries; raw output is shown below."
 msgstr "没有结构化条目，下方显示原始输出。"
+
+msgid "No wallpaper has been set by this plugin yet."
+msgstr "尚未通过本插件设置壁纸。"
 
 msgid "Not signed in"
 msgstr "未登录"
@@ -222,6 +270,12 @@ msgstr "尚未登录。请先扫码登录，才能使用被控端和主控功能
 msgid "Open"
 msgstr "打开"
 
+msgid "Pending wallpaper"
+msgstr "即将设置的壁纸"
+
+msgid "Pending wallpaper cancelled."
+msgstr "已取消待设置的壁纸。"
+
 msgid "Port forwarding"
 msgstr "端口转发"
 
@@ -230,6 +284,9 @@ msgstr "端口转发已启动。"
 
 msgid "Preparing upload…"
 msgstr "正在准备上传…"
+
+msgid "Previews use files saved on this router. System preset wallpapers or wallpapers set by other clients in the UU app cannot be read through the Lite CLI."
+msgstr "预览来自保存在本路由器的文件。UU App 中的系统预制壁纸或由其他客户端设置的壁纸无法通过 Lite CLI 读取。"
 
 msgid "QR code for login"
 msgstr "登录二维码"
@@ -245,6 +302,9 @@ msgstr "会话原始输出"
 
 msgid "Re-scan login"
 msgstr "重新扫码登录"
+
+msgid "Ready"
+msgstr "已就绪"
 
 msgid "Refresh devices"
 msgstr "刷新设备"
@@ -294,6 +354,9 @@ msgstr "已扫码，请在手机上确认登录。"
 msgid "Select a device first."
 msgstr "请先选择设备。"
 
+msgid "Selected in the browser; not uploaded yet."
+msgstr "已在浏览器中选择，尚未上传。"
+
 msgid "Sending file to remote device…"
 msgstr "正在发送文件到远端设备…"
 
@@ -305,6 +368,9 @@ msgstr "会话"
 
 msgid "Session ID"
 msgstr "会话 ID"
+
+msgid "Set wallpaper"
+msgstr "设为壁纸"
 
 msgid "Sign-in cancelled."
 msgstr "已取消登录。"
@@ -323,6 +389,9 @@ msgstr "已登录。可点击“重新扫码登录”更换账号。"
 
 msgid "Size"
 msgstr "大小"
+
+msgid "Staged"
+msgstr "暂存时间"
 
 msgid "Standard (automatic ICE policy)"
 msgstr "标准（自动 ICE 策略）"
@@ -384,8 +453,17 @@ msgstr "UU 远程 Lite 同时提供被动被控和主动主控功能。扫码登
 msgid "UU Remote terminal"
 msgstr "UU 远程终端"
 
+msgid "UU accepted the wallpaper."
+msgstr "UU 已接受该壁纸。"
+
 msgid "Upload"
 msgstr "上传"
+
+msgid "Upload a JPEG, PNG or WebP image (up to 10 MiB) to show on this device card in the UU device list. The left card previews the last wallpaper applied by this plugin; the right card previews the wallpaper about to be set."
+msgstr "上传 JPEG、PNG 或 WebP 图片（不超过 10 MiB）作为该设备在 UU 设备列表中的卡片。左侧预览本插件上次成功设置的壁纸，右侧预览即将设置的壁纸。"
+
+msgid "Upload and check"
+msgstr "上传并检查"
 
 msgid "Upload failed:"
 msgstr "上传失败："
@@ -399,11 +477,35 @@ msgstr "上传到远端设备"
 msgid "Uploading to router:"
 msgstr "正在上传到路由器："
 
+msgid "Uploading wallpaper for check…"
+msgstr "正在上传壁纸以进行检查…"
+
+msgid "Uploading wallpaper to UU…"
+msgstr "正在上传壁纸到 UU…"
+
+msgid "Uploading wallpaper:"
+msgstr "正在上传壁纸："
+
 msgid "Waiting for QR scan with the UU Remote mobile app."
 msgstr "等待使用 UU 远程手机 App 扫码登录。"
 
 msgid "Waiting for remote device to send the file…"
 msgstr "等待远端设备发送文件…"
+
+msgid "Wallpaper"
+msgstr "壁纸"
+
+msgid "Wallpaper about to be set"
+msgstr "即将设置的壁纸"
+
+msgid "Wallpaper checked and ready to set."
+msgstr "壁纸检查通过，可以设置。"
+
+msgid "Wallpaper must be a JPEG, PNG or WebP image up to 10 MiB."
+msgstr "壁纸必须是 JPEG、PNG 或 WebP 图片，且不超过 10 MiB。"
+
+msgid "Wallpaper upload failed:"
+msgstr "壁纸上传失败："
 
 msgid "new"
 msgstr "新建"

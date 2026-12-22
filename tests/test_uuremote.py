@@ -31,11 +31,11 @@ class UURemotePackageTests(unittest.TestCase):
 
     def test_package_sources_match_supplied_binaries(self):
         makefile = (BACKEND / 'Makefile').read_text()
-        for digest in ('5596444e472d23864f5bf95830ae08bf83a5083f89d5e3b3be61162772b45e93',
-                       '981c9ec2809bf81e37fca92194f06401d7b6ab7c4a8c1d82db6278d67be1f0d4'):
+        for digest in ('e4c312a0b08b8169b67631053eea652aa93f3f78ead424b6b402ef426d390153',
+                       '577fe3ce7072b6b517110c445a10409acd2f406049843b71cc96c648d35ca690'):
             self.assertIn(digest, makefile)
-        self.assertIn('uuremote-lite-0.2.72-r2-linux-x86_64.tar.gz', makefile)
-        self.assertIn('uuremote-lite-0.2.72-r2-linux-armv7.tar.gz', makefile)
+        self.assertIn('uuremote-lite-0.2.72-r3-linux-x86_64.tar.gz', makefile)
+        self.assertIn('uuremote-lite-0.2.72-r3-linux-armv7.tar.gz', makefile)
         self.assertIn('# call BuildPackage - OpenWrt buildroot signature', makefile)
 
     def test_local_metadata_and_scripts_are_valid(self):
@@ -56,10 +56,14 @@ class UURemotePackageTests(unittest.TestCase):
         schema = json.loads(result.stdout)
         for method in ('status', 'login_start', 'login_restart', 'devices', 'terminal_start',
                        'portmap_start', 'file_list', 'transfer_upload_start',
-                       'transfer_download_chunk', 'history'):
+                       'transfer_download_chunk', 'history', 'wallpaper_status',
+                       'wallpaper_stage_start', 'wallpaper_stage_commit', 'wallpaper_apply',
+                       'wallpaper_chunk'):
             self.assertIn(method, schema)
         self.assertEqual(schema['portmap_start']['local_port'], 32)
         self.assertEqual(schema['transfer_upload_start']['size'], 32)
+        self.assertEqual(schema['wallpaper_stage_start']['size'], 32)
+        self.assertEqual(schema['wallpaper_chunk']['offset'], 32)
 
     def test_rpcd_plugin_bridges_arguments_without_waiting_for_eof(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -106,8 +110,11 @@ class UURemotePackageTests(unittest.TestCase):
         self.assertIn('Upgrade $http_upgrade', locations)
         init = (BACKEND / 'files/uuremote-lite.init').read_text()
         self.assertIn('procd_set_param user nobody', init)
-        self.assertIn('UU_CONFIG="$state/config.json"', init)
+        self.assertIn('UU_CONFIG=$state/config.json', init)
+        self.assertIn('UU_WALLPAPER=', init)
+        self.assertIn('UU_WALLPAPER_UPLOAD=0', init)
         self.assertIn('control.py', (BACKEND / 'files/uuremote-control.init').read_text())
+        self.assertIn('/etc/uuremote-lite-wallpapers', (BACKEND / 'files/90-uuremote-lite').read_text())
 
 
 class UURemoteCoreTests(unittest.TestCase):
@@ -140,6 +147,14 @@ class UURemoteCoreTests(unittest.TestCase):
         self.assertEqual(self.core.safe_local_name('..'), 'download.bin')
         with self.assertRaises(self.core.InputError):
             self.core.validate_remote_path('-rf')
+        self.assertEqual(self.core.detect_image_mime(b'\xff\xd8\xff\xe0' + b'\0' * 12),
+                         ('image/jpeg', 'jpg'))
+        self.assertEqual(self.core.detect_image_mime(b'\x89PNG\r\n\x1a\n' + b'\0' * 8),
+                         ('image/png', 'png'))
+        self.assertEqual(self.core.detect_image_mime(b'RIFF1234WEBP' + b'\0' * 8),
+                         ('image/webp', 'webp'))
+        with self.assertRaises(self.core.InputError):
+            self.core.detect_image_mime(b'not an image')
 
     def test_cli_json_line_parsers(self):
         devices = self.core.parse_devices(

@@ -5,7 +5,8 @@
       "ubus": {
         "neko.uuremote": [
           "status", "login_status", "devices", "terminals", "file_list",
-          "transfer_list", "transfer_download_stat", "history"
+          "transfer_list", "transfer_download_stat", "history",
+          "wallpaper_status", "wallpaper_chunk"
         ]
       }
     },
@@ -17,7 +18,9 @@
           "terminal_start", "terminal_stop", "portmap_start", "portmap_stop",
           "transfer_upload_start", "transfer_upload_chunk", "transfer_upload_commit",
           "transfer_download_start", "transfer_download_chunk", "transfer_finish",
-          "transfer_cancel", "history_clear"
+          "transfer_cancel", "history_clear", "wallpaper_stage_start",
+          "wallpaper_stage_chunk", "wallpaper_stage_commit", "wallpaper_stage_cancel",
+          "wallpaper_apply"
         ]
       }
     }

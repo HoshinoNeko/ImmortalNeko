@@ -2,18 +2,18 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=uuremote-lite
 PKG_VERSION:=0.2.72
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 PKG_LICENSE:=GPL-3.0-or-later
 
 ifeq ($(ARCH),x86_64)
-  UU_TARBALL:=uuremote-lite-0.2.72-r2-linux-x86_64.tar.gz
-  UU_TARBALL_URL:=https://tmp.cheng.pet/64a89d8e4ef9e1b513462d42f97e03e3b4888fa21ae3b7e2/uuremote-lite-0.2.72-r2-linux-x86_64.tar.gz
-  UU_TARBALL_HASH:=5596444e472d23864f5bf95830ae08bf83a5083f89d5e3b3be61162772b45e93
+  UU_TARBALL:=uuremote-lite-0.2.72-r3-linux-x86_64.tar.gz
+  UU_TARBALL_URL:=https://tmp.cheng.pet/c1161e1da330f985a9d931c55ddcc58feb7459a8fd183b85/uuremote-lite-0.2.72-r3-linux-x86_64.tar.gz
+  UU_TARBALL_HASH:=e4c312a0b08b8169b67631053eea652aa93f3f78ead424b6b402ef426d390153
   UU_TARBALL_ARCH:=x86_64
 else
-  UU_TARBALL:=uuremote-lite-0.2.72-r2-linux-armv7.tar.gz
-  UU_TARBALL_URL:=https://tmp.cheng.pet/7378d48cd1f7d38ba6c12cdc79c240925b34c1cf340b252d/uuremote-lite-0.2.72-r2-linux-armv7.tar.gz
-  UU_TARBALL_HASH:=981c9ec2809bf81e37fca92194f06401d7b6ab7c4a8c1d82db6278d67be1f0d4
+  UU_TARBALL:=uuremote-lite-0.2.72-r3-linux-armv7.tar.gz
+  UU_TARBALL_URL:=https://tmp.cheng.pet/10f544a44ad02a9e24a332141e6829debb2c2836c35452e7/uuremote-lite-0.2.72-r3-linux-armv7.tar.gz
+  UU_TARBALL_HASH:=577fe3ce7072b6b517110c445a10409acd2f406049843b71cc96c648d35ca690
   UU_TARBALL_ARCH:=armv7
 endif
 
@@ -54,7 +54,7 @@ define Package/uuremote-lite/install
 	$(INSTALL_DIR) $(1)/usr/bin $(1)/etc/init.d $(1)/etc/config $(1)/etc/uci-defaults
 	$(INSTALL_DIR) $(1)/usr/libexec/uuremote-lite $(1)/usr/libexec/rpcd
 	$(INSTALL_DIR) $(1)/etc/nginx/conf.d
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/uuremote-lite-0.2.72-r2-linux-$(UU_TARBALL_ARCH)/uuremote-lite $(1)/usr/bin/uuremote-lite
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/uuremote-lite-0.2.72-r3-linux-$(UU_TARBALL_ARCH)/uuremote-lite $(1)/usr/bin/uuremote-lite
 	$(INSTALL_BIN) ./files/uuremote-lite.init $(1)/etc/init.d/uuremote-lite
 	$(INSTALL_BIN) ./files/uuremote-control.init $(1)/etc/init.d/uuremote-control
 	$(INSTALL_CONF) ./files/uuremote-lite.config $(1)/etc/config/uuremote-lite

@@ -8,6 +8,7 @@ import base64
 import codecs
 import datetime
 import grp
+import hashlib
 import json
 import logging
 import os
@@ -44,6 +45,11 @@ MAX_UPLOAD = int(os.environ.get('UUREMOTE_MAX_UPLOAD', str(256 * 1024 * 1024)))
 CHUNK_SIZE = 32768
 MAX_HISTORY = 200
 TRANSFER_TTL = 3600
+MAX_WALLPAPER = 10 * 1024 * 1024
+WALLPAPER_DIR = Path(os.environ.get('UUREMOTE_WALLPAPER_DIR', '/etc/uuremote-lite-wallpapers'))
+WALLPAPER_META = HISTORY_DIR / 'wallpaper.json'
+WALLPAPER_PENDING = WALLPAPER_DIR / '.pending'
+WALLPAPER_EXTENSIONS = ('jpg', 'jpeg', 'png', 'webp')
 AUTH_FIELDS = {'token', 'csrf', 'csrf_token', 'refresh_token', 'nrd_access_token',
                'nrd_csrf_access_token', 'user_id', 'account_name'}
 
@@ -77,6 +83,10 @@ class ControlDaemon:
         self.login_started_at = None
         self.login_updated_at = None
         self.login_cancelled = False
+        self.wallpaper_stage = None
+        self.wallpaper_pending = None
+        self.wallpaper_apply_job = None
+        self.wallpaper_meta = {}
         try:
             self.uid = pwd.getpwnam('nobody').pw_uid
             self.gid = grp.getgrnam('nogroup').gr_gid
@@ -84,6 +94,13 @@ class ControlDaemon:
             self.uid, self.gid = 65534, 65534
         self.ensure_dirs()
         self.load_history()
+        self.wallpaper_meta = self.load_wallpaper_meta()
+        try:
+            WALLPAPER_PENDING.unlink()
+        except FileNotFoundError:
+            pass
+        except OSError:
+            pass
         self.login_backup = HISTORY_DIR / 'config.pre-relogin.json'
         if self.login_backup.exists() and not core.public_config(self.read_config()).get('logged_in'):
             if self.restore_relogin_backup():
@@ -91,12 +108,15 @@ class ControlDaemon:
 
     # ---------- basic setup ----------
     def ensure_dirs(self):
-        STATE_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
-        os.chmod(STATE_DIR, 0o700)
+        STATE_DIR.mkdir(parents=True, exist_ok=True, mode=0o711)
+        os.chmod(STATE_DIR, 0o711)
         (STATE_DIR / 'transfer').mkdir(mode=0o711, exist_ok=True)
         os.chmod(STATE_DIR / 'transfer', 0o711)
         HISTORY_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
         os.chmod(HISTORY_DIR, 0o700)
+        WALLPAPER_DIR.mkdir(parents=True, exist_ok=True, mode=0o711)
+        os.chown(WALLPAPER_DIR, 0, 0)
+        os.chmod(WALLPAPER_DIR, 0o711)
         CONFIG_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
         try:
             os.chown(CONFIG_DIR, self.uid, self.gid)
@@ -1006,6 +1026,333 @@ class ControlDaemon:
             self.save_history()
         return {'ok': True}
 
+    # ---------- device wallpaper ----------
+    def load_wallpaper_meta(self):
+        try:
+            data = json.loads(WALLPAPER_META.read_text())
+            if not isinstance(data, dict):
+                return {}
+            name = data.get('file', '')
+            if name not in tuple('current.' + ext for ext in WALLPAPER_EXTENSIONS):
+                return {}
+            path = WALLPAPER_DIR / name
+            if path.is_symlink() or not path.is_file():
+                return {}
+            return data
+        except (OSError, ValueError):
+            return {}
+
+    def save_wallpaper_meta(self):
+        try:
+            HISTORY_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
+            tmp = WALLPAPER_META.with_suffix('.tmp')
+            tmp.write_text(json.dumps(self.wallpaper_meta, indent=2))
+            os.chmod(tmp, 0o600)
+            os.replace(tmp, WALLPAPER_META)
+        except OSError as exc:
+            LOG.warning('cannot save wallpaper metadata: %s', exc)
+
+    def wallpaper_current_path(self):
+        with self.lock:
+            name = (self.wallpaper_meta or {}).get('file', '')
+            if name not in tuple('current.' + ext for ext in WALLPAPER_EXTENSIONS):
+                return None
+            path = WALLPAPER_DIR / name
+            if path.is_symlink() or not path.is_file():
+                return None
+            return path
+
+    def wallpaper_auto_sync(self):
+        try:
+            proc = subprocess.run(['uci', '-q', 'get', 'uuremote-lite.main.wallpaper_sync'],
+                                  text=True, capture_output=True, timeout=5)
+            if proc.returncode == 0:
+                return proc.stdout.strip() != '0'
+        except (OSError, subprocess.SubprocessError):
+            pass
+        return True
+
+    def public_wallpaper_job(self, job):
+        if not job:
+            return None
+        return {
+            'id': job.get('id'), 'status': job.get('status'),
+            'started_at': job.get('started_at'), 'ended_at': job.get('ended_at'),
+            'error': job.get('error') or '',
+            'output_tail': tail_lines(job.get('output', ''), 4),
+        }
+
+    def wallpaper_public(self):
+        with self.lock:
+            path = self.wallpaper_current_path()
+            if path:
+                current = {
+                    'exists': True, 'filename': path.name,
+                    'original_name': self.wallpaper_meta.get('original_name') or path.name,
+                    'size': path.stat().st_size,
+                    'mime': self.wallpaper_meta.get('mime') or 'application/octet-stream',
+                    'sha256': self.wallpaper_meta.get('sha256') or '',
+                    'applied_at': self.wallpaper_meta.get('applied_at') or '',
+                }
+            else:
+                current = {'exists': False}
+            pending = {'exists': False}
+            if self.wallpaper_pending and WALLPAPER_PENDING.is_file() and not WALLPAPER_PENDING.is_symlink():
+                pending = dict(self.wallpaper_pending)
+                pending['exists'] = True
+                pending.pop('path', None)
+            result = {
+                'ok': True, 'current': current, 'pending': pending,
+                'job': self.public_wallpaper_job(self.wallpaper_apply_job),
+                'auto_sync': self.wallpaper_auto_sync(),
+                'max_size': MAX_WALLPAPER,
+                'mime_types': ['image/jpeg', 'image/png', 'image/webp'],
+            }
+        return result
+
+    def wallpaper_status(self):
+        return self.wallpaper_public()
+
+    def wallpaper_stage_start(self, args):
+        try:
+            filename = core.safe_local_name(args.get('filename'), 'wallpaper.jpg')
+            size = int(args.get('size'))
+            if size < 1 or size > MAX_WALLPAPER:
+                raise core.InputError('壁纸文件必须小于 10 MiB')
+        except (core.InputError, TypeError, ValueError) as exc:
+            return {'ok': False, 'error': str(exc)}
+        with self.lock:
+            if self.wallpaper_apply_job and self.wallpaper_apply_job.get('status') == 'running':
+                return {'ok': False, 'error': '壁纸正在上传到 UU，请稍候'}
+            self.ensure_dirs()
+            try:
+                if WALLPAPER_PENDING.exists() or WALLPAPER_PENDING.is_symlink():
+                    WALLPAPER_PENDING.unlink()
+                fd = os.open(str(WALLPAPER_PENDING),
+                             os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+                os.close(fd)
+                os.chown(WALLPAPER_PENDING, 0, 0)
+                os.chmod(WALLPAPER_PENDING, 0o600)
+            except OSError as exc:
+                return {'ok': False, 'error': '无法创建壁纸暂存文件：%s' % exc}
+            self.wallpaper_stage = {
+                'id': uuid.uuid4().hex[:12], 'original_name': filename,
+                'size': size, 'received': 0,
+            }
+            self.wallpaper_pending = None
+            if self.wallpaper_apply_job and self.wallpaper_apply_job.get('status') != 'running':
+                self.wallpaper_apply_job = None
+            return {'ok': True, 'id': self.wallpaper_stage['id'],
+                    'chunk_size': CHUNK_SIZE, 'wallpaper': self.wallpaper_public()}
+
+    def wallpaper_stage_chunk(self, args):
+        try:
+            stage_id = str(args.get('id') or '')
+            offset = int(args.get('offset'))
+            data = core.decode_base64_chunk(args.get('data'))
+        except (core.InputError, TypeError, ValueError) as exc:
+            return {'ok': False, 'error': str(exc)}
+        with self.lock:
+            stage = self.wallpaper_stage
+            if not stage or stage['id'] != stage_id:
+                return {'ok': False, 'error': '壁纸上传任务不存在'}
+            if offset != stage['received'] or offset + len(data) > stage['size']:
+                return {'ok': False, 'error': '壁纸分块顺序或大小错误'}
+            try:
+                if WALLPAPER_PENDING.is_symlink():
+                    raise OSError('refusing symlink')
+                with open(WALLPAPER_PENDING, 'ab') as handle:
+                    handle.write(data)
+                os.chmod(WALLPAPER_PENDING, 0o600)
+            except OSError as exc:
+                return {'ok': False, 'error': str(exc)}
+            stage['received'] += len(data)
+            return {'ok': True, 'received': stage['received'], 'size': stage['size']}
+
+    def wallpaper_stage_commit(self, args):
+        stage_id = str(args.get('id') or '')
+        with self.lock:
+            stage = self.wallpaper_stage
+            if not stage or stage['id'] != stage_id:
+                return {'ok': False, 'error': '壁纸上传任务不存在或已结束'}
+            if stage['received'] != stage['size']:
+                return {'ok': False, 'error': '壁纸文件尚未上传完成'}
+            try:
+                digest = hashlib.sha256()
+                head = b''
+                size = 0
+                with open(WALLPAPER_PENDING, 'rb') as handle:
+                    while True:
+                        block = handle.read(65536)
+                        if not block:
+                            break
+                        if len(head) < 16:
+                            head = (head + block)[:16]
+                        digest.update(block)
+                        size += len(block)
+                mime, ext = core.detect_image_mime(head)
+                if size != stage['size']:
+                    raise core.InputError('壁纸文件大小发生变化')
+            except (OSError, core.InputError) as exc:
+                try:
+                    WALLPAPER_PENDING.unlink()
+                except OSError:
+                    pass
+                self.wallpaper_stage = None
+                return {'ok': False, 'error': str(exc)}
+            try:
+                os.chown(WALLPAPER_PENDING, 0, 0)
+                os.chmod(WALLPAPER_PENDING, 0o444)
+            except OSError as exc:
+                return {'ok': False, 'error': str(exc)}
+            check = self.run_cli(['wallpaper', '--check', str(WALLPAPER_PENDING)], timeout=20)
+            if check['rc'] != 0:
+                try:
+                    WALLPAPER_PENDING.unlink()
+                except OSError:
+                    pass
+                self.wallpaper_stage = None
+                self.wallpaper_pending = None
+                return {'ok': False, 'error': tail_lines(check['err'] or check['out'], 4) or
+                                            '壁纸检查失败（退出码 %s）' % check['rc']}
+            self.wallpaper_pending = {
+                'original_name': stage['original_name'], 'size': size, 'mime': mime,
+                'extension': ext, 'sha256': digest.hexdigest(),
+                'check_message': tail_lines(check['out'] or check['err'], 4),
+                'staged_at': utcnow(),
+            }
+            self.wallpaper_stage = None
+            self.wallpaper_apply_job = None
+            return self.wallpaper_public()
+
+    def wallpaper_stage_cancel(self, args):
+        with self.lock:
+            if self.wallpaper_apply_job and self.wallpaper_apply_job.get('status') == 'running':
+                return {'ok': False, 'error': '壁纸正在上传到 UU，无法取消'}
+            try:
+                if WALLPAPER_PENDING.exists() or WALLPAPER_PENDING.is_symlink():
+                    WALLPAPER_PENDING.unlink()
+            except OSError as exc:
+                return {'ok': False, 'error': str(exc)}
+            self.wallpaper_stage = None
+            self.wallpaper_pending = None
+            return self.wallpaper_public()
+
+    def wallpaper_apply(self, args):
+        err = self.require_login()
+        if err:
+            return {'ok': False, 'error': err}
+        if self.command_missing(BIN):
+            return {'ok': False, 'error': 'uuremote-lite 未安装'}
+        with self.lock:
+            if self.wallpaper_apply_job and self.wallpaper_apply_job.get('status') == 'running':
+                return {'ok': False, 'error': '壁纸正在上传到 UU，请稍候'}
+            pending = self.wallpaper_pending
+            if not pending or WALLPAPER_PENDING.is_symlink() or not WALLPAPER_PENDING.is_file():
+                return {'ok': False, 'error': '请先上传并检查待设置的壁纸'}
+            try:
+                proc = subprocess.Popen(
+                    [BIN, 'wallpaper', str(WALLPAPER_PENDING)],
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
+                    env=self.cli_env(), **self.nobody_kwargs())
+            except OSError as exc:
+                return {'ok': False, 'error': str(exc)}
+            job = {
+                'id': uuid.uuid4().hex[:12], 'status': 'running', 'started_at': utcnow(),
+                'ended_at': None, 'output': '', 'error': '', 'proc': proc,
+            }
+            self.wallpaper_apply_job = job
+            pending_meta = dict(pending)
+            self.record(job['id'], 'wallpaper', 'running', local_name=pending_meta['original_name'],
+                        size=pending_meta['size'], mime=pending_meta['mime'])
+        self.spawn_reader(proc, job)
+        threading.Thread(target=self._wallpaper_watcher, args=(job, pending_meta), daemon=True).start()
+        return {'ok': True, 'job': self.public_wallpaper_job(job), 'wallpaper': self.wallpaper_public()}
+
+    def _wallpaper_watcher(self, job, pending_meta):
+        rc = job['proc'].wait()
+        with self.lock:
+            job['exit_code'] = rc
+            job['ended_at'] = utcnow()
+            if rc == 0 and WALLPAPER_PENDING.is_file() and not WALLPAPER_PENDING.is_symlink():
+                ext = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp'}.get(
+                    pending_meta.get('mime'), pending_meta.get('extension') or 'jpg')
+                for old_ext in WALLPAPER_EXTENSIONS:
+                    old = WALLPAPER_DIR / ('current.' + old_ext)
+                    try:
+                        if old.exists() or old.is_symlink():
+                            old.unlink()
+                    except OSError:
+                        pass
+                target = WALLPAPER_DIR / ('current.' + ext)
+                try:
+                    os.replace(WALLPAPER_PENDING, target)
+                    os.chown(target, 0, 0)
+                    os.chmod(target, 0o444)
+                    self.wallpaper_meta = {
+                        'file': target.name, 'original_name': pending_meta['original_name'],
+                        'size': pending_meta['size'], 'mime': pending_meta['mime'],
+                        'sha256': pending_meta.get('sha256') or '',
+                        'applied_at': utcnow(),
+                    }
+                    self.save_wallpaper_meta()
+                    self.wallpaper_pending = None
+                    self.wallpaper_stage = None
+                    job['status'] = 'success'
+                    job['error'] = ''
+                    self.record(job['id'], 'wallpaper', 'success',
+                                local_name=pending_meta['original_name'],
+                                size=pending_meta['size'], mime=pending_meta['mime'],
+                                message=tail_lines(job.get('output', ''), 2))
+                except OSError as exc:
+                    job['status'] = 'failed'
+                    job['error'] = '无法保存当前壁纸：%s' % exc
+                    self.record(job['id'], 'wallpaper', 'failed',
+                                local_name=pending_meta['original_name'],
+                                size=pending_meta['size'], message=job['error'])
+            else:
+                job['status'] = 'failed'
+                job['error'] = tail_lines(job.get('output', ''), 4) or ('壁纸上传失败（退出码 %s）' % rc)
+                self.record(job['id'], 'wallpaper', 'failed',
+                            local_name=pending_meta['original_name'],
+                            size=pending_meta['size'], mime=pending_meta['mime'],
+                            message=job['error'])
+
+    def wallpaper_chunk(self, args):
+        try:
+            scope = str(args.get('scope') or 'current')
+            offset = int(args.get('offset'))
+        except (TypeError, ValueError):
+            return {'ok': False, 'error': 'Invalid offset'}
+        with self.lock:
+            if scope == 'current':
+                path = self.wallpaper_current_path()
+                mime = (self.wallpaper_meta or {}).get('mime') or 'application/octet-stream'
+                original_name = (self.wallpaper_meta or {}).get('original_name') or ''
+            elif scope == 'pending':
+                if not self.wallpaper_pending or WALLPAPER_PENDING.is_symlink() or not WALLPAPER_PENDING.is_file():
+                    return {'ok': False, 'error': '没有待设置的壁纸'}
+                path = WALLPAPER_PENDING
+                mime = self.wallpaper_pending.get('mime') or 'application/octet-stream'
+                original_name = self.wallpaper_pending.get('original_name') or ''
+            else:
+                return {'ok': False, 'error': '未知的壁纸范围'}
+            if not path:
+                return {'ok': False, 'error': '当前没有壁纸'}
+            try:
+                size = path.stat().st_size
+                if offset < 0 or offset > size:
+                    raise ValueError('invalid offset')
+                with open(path, 'rb') as handle:
+                    handle.seek(offset)
+                    data = handle.read(CHUNK_SIZE)
+            except (OSError, ValueError) as exc:
+                return {'ok': False, 'error': str(exc)}
+            return {'ok': True, 'data': core.encode_base64_chunk(data),
+                    'next': offset + len(data), 'size': size,
+                    'eof': offset + len(data) >= size, 'mime': mime,
+                    'original_name': original_name}
+
     # ---------- dispatch ----------
     def status(self):
         config = core.public_config(self.read_config())
@@ -1058,6 +1405,13 @@ class ControlDaemon:
             'transfer_list': lambda: {'ok': True, 'transfers': self.transfer_list()},
             'history': lambda: self.history_list(),
             'history_clear': lambda: self.history_clear(),
+            'wallpaper_status': lambda: self.wallpaper_status(),
+            'wallpaper_stage_start': lambda: self.wallpaper_stage_start(args),
+            'wallpaper_stage_chunk': lambda: self.wallpaper_stage_chunk(args),
+            'wallpaper_stage_commit': lambda: self.wallpaper_stage_commit(args),
+            'wallpaper_stage_cancel': lambda: self.wallpaper_stage_cancel(args),
+            'wallpaper_apply': lambda: self.wallpaper_apply(args),
+            'wallpaper_chunk': lambda: self.wallpaper_chunk(args),
         }
         handler = handlers.get(method)
         if not handler:
@@ -1104,6 +1458,18 @@ class ControlDaemon:
                     except OSError:
                         pass
                 self.cleanup_transfer(job)
+            if self.wallpaper_apply_job and self.wallpaper_apply_job.get('proc'):
+                proc = self.wallpaper_apply_job['proc']
+                if proc.poll() is None:
+                    try:
+                        os.killpg(proc.pid, signal.SIGTERM)
+                    except OSError:
+                        pass
+            try:
+                if WALLPAPER_PENDING.exists() or WALLPAPER_PENDING.is_symlink():
+                    WALLPAPER_PENDING.unlink()
+            except OSError:
+                pass
 
 
 DAEMON = None

@@ -25,6 +25,10 @@ ARGS = {
     'transfer_download_chunk': {'id': 'str', 'offset': 32},
     'transfer_finish': {'id': 'str'},
     'transfer_cancel': {'id': 'str'},
+    'wallpaper_stage_start': {'filename': 'str', 'size': 32},
+    'wallpaper_stage_chunk': {'id': 'str', 'offset': 32, 'data': 'str'},
+    'wallpaper_stage_commit': {'id': 'str'},
+    'wallpaper_chunk': {'scope': 'str', 'offset': 32},
 }
 SCHEMA = {
     'status': EMPTY,
@@ -55,6 +59,13 @@ SCHEMA = {
     'transfer_list': EMPTY,
     'history': EMPTY,
     'history_clear': EMPTY,
+    'wallpaper_status': EMPTY,
+    'wallpaper_stage_start': ARGS['wallpaper_stage_start'],
+    'wallpaper_stage_chunk': ARGS['wallpaper_stage_chunk'],
+    'wallpaper_stage_commit': ARGS['wallpaper_stage_commit'],
+    'wallpaper_stage_cancel': EMPTY,
+    'wallpaper_apply': EMPTY,
+    'wallpaper_chunk': ARGS['wallpaper_chunk'],
 }
 
 

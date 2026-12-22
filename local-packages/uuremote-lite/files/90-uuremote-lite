@@ -12,8 +12,12 @@ fi
 mkdir -p /etc/uuremote-lite-state
 chown root:root /etc/uuremote-lite-state
 chmod 700 /etc/uuremote-lite-state
+mkdir -p /etc/uuremote-lite-wallpapers
+chown root:root /etc/uuremote-lite-wallpapers
+chmod 711 /etc/uuremote-lite-wallpapers
 mkdir -p /var/run/uuremote-lite
-chmod 700 /var/run/uuremote-lite
+chown root:root /var/run/uuremote-lite
+chmod 711 /var/run/uuremote-lite
 /etc/init.d/uuremote-control enable 2>/dev/null || true
 /etc/init.d/uuremote-lite enable 2>/dev/null || true
 if [ -x /etc/init.d/nginx ]; then

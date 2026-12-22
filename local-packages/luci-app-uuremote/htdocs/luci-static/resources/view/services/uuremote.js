@@ -32,6 +32,13 @@ var callTransferCancel = rpc.declare({ object: 'neko.uuremote', method: 'transfe
 var callTransferList = rpc.declare({ object: 'neko.uuremote', method: 'transfer_list', expect: { '': {} } });
 var callHistory = rpc.declare({ object: 'neko.uuremote', method: 'history', expect: { '': {} } });
 var callHistoryClear = rpc.declare({ object: 'neko.uuremote', method: 'history_clear', expect: { '': {} } });
+var callWallpaperStatus = rpc.declare({ object: 'neko.uuremote', method: 'wallpaper_status', expect: { '': {} } });
+var callWallpaperStageStart = rpc.declare({ object: 'neko.uuremote', method: 'wallpaper_stage_start', params: ['filename', 'size'], expect: { '': {} } });
+var callWallpaperStageChunk = rpc.declare({ object: 'neko.uuremote', method: 'wallpaper_stage_chunk', params: ['id', 'offset', 'data'], expect: { '': {} } });
+var callWallpaperStageCommit = rpc.declare({ object: 'neko.uuremote', method: 'wallpaper_stage_commit', params: ['id'], expect: { '': {} } });
+var callWallpaperStageCancel = rpc.declare({ object: 'neko.uuremote', method: 'wallpaper_stage_cancel', expect: { '': {} } });
+var callWallpaperApply = rpc.declare({ object: 'neko.uuremote', method: 'wallpaper_apply', expect: { '': {} } });
+var callWallpaperChunk = rpc.declare({ object: 'neko.uuremote', method: 'wallpaper_chunk', params: ['scope', 'offset'], expect: { '': {} } });
 
 var CHUNK_SIZE = 32768;
 
@@ -95,9 +102,11 @@ return view.extend({
     handleSave: null, handleSaveApply: null, handleReset: null,
     load: function() {
         return Promise.all([
-            invoke(callStatus), invoke(callLoginStatus), invoke(callHistory), invoke(callTransferList)
+            invoke(callStatus), invoke(callLoginStatus), invoke(callHistory), invoke(callTransferList),
+            invoke(callWallpaperStatus)
         ]).then(function(results) {
-            return { status: results[0], login: results[1], history: results[2], transfers: results[3] };
+            return { status: results[0], login: results[1], history: results[2], transfers: results[3],
+                     wallpaper: results[4] };
         });
     },
     render: function(data) {
@@ -107,10 +116,23 @@ return view.extend({
         }));
         this.state = {
             status: data.status || {}, login: data.login || {}, history: data.history || {},
-            transfers: data.transfers || {}, devices: [], selectedDevice: '',
-            sessions: { device: '', list: [], raw: '' }, fileList: null,
-            iframeUrl: '', upload: null, download: null
+            transfers: data.transfers || {}, wallpaper: data.wallpaper || {},
+            devices: [], selectedDevice: '', sessions: { device: '', list: [], raw: '' },
+            fileList: null, iframeUrl: '', upload: null, download: null, localWallpaper: null
         };
+        this.wallpaperCurrentUrl = null;
+        this.wallpaperPendingUrl = null;
+        this.wallpaperCurrentStamp = null;
+        this.wallpaperPendingStamp = null;
+        this.wallpaperStamp = null;
+        this.wallpaperCurrentBox = E('div', { 'class': 'uu-wallpaper-card' });
+        this.wallpaperPendingBox = E('div', { 'class': 'uu-wallpaper-card' });
+        this.wallpaperMsg = E('p', { 'class': 'uu-note', role: 'status' });
+        this.wallpaperFile = E('input', { type: 'file', accept: '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp',
+            change: function() { self.selectWallpaper(); } });
+        this.wallpaperStageBtn = button(_('Upload and check'), 'cbi-button-action', function() { self.stageWallpaper(); });
+        this.wallpaperApplyBtn = button(_('Set wallpaper'), 'cbi-button-positive', function() { self.applyWallpaper(); });
+        this.wallpaperCancelBtn = button(_('Cancel pending'), 'cbi-button-reset', function() { self.cancelWallpaper(); });
         this.messageBox = E('p', { 'class': 'uu-message', role: 'status' });
         this.statusBody = E('div');
         this.loginBody = E('div');
@@ -151,6 +173,14 @@ return view.extend({
             this.messageBox,
             section(_('Service status'), [ this.statusBody ]),
             section(_('QR sign-in'), [ this.loginMsg, this.qrImg, this.loginButtons, this.loginBody ]),
+            section(_('Device wallpaper'), [
+                E('p', { 'class': 'uu-note' }, _('Upload a JPEG, PNG or WebP image (up to 10 MiB) to show on this device card in the UU device list. The left card previews the last wallpaper applied by this plugin; the right card previews the wallpaper about to be set.')),
+                E('div', { 'class': 'uu-wallpaper-grid' }, [ this.wallpaperCurrentBox, this.wallpaperPendingBox ]),
+                E('div', { 'class': 'uu-row' }, [ this.wallpaperFile ]),
+                E('div', { 'class': 'uu-buttons' }, [ this.wallpaperStageBtn, this.wallpaperApplyBtn, this.wallpaperCancelBtn ]),
+                this.wallpaperMsg,
+                E('p', { 'class': 'uu-note' }, _('Previews use files saved on this router. System preset wallpapers or wallpapers set by other clients in the UU app cannot be read through the Lite CLI.'))
+            ]),
             section(_('Remote devices'), [
                 E('div', { 'class': 'uu-row' }, [
                     E('label', {}, _('Device')), this.deviceSelect,
@@ -226,12 +256,14 @@ return view.extend({
         var self = this;
         if (this.refreshing) return;
         this.refreshing = true;
-        return Promise.all([ invoke(callStatus), invoke(callLoginStatus), invoke(callTransferList), invoke(callHistory) ])
+        return Promise.all([ invoke(callStatus), invoke(callLoginStatus), invoke(callTransferList),
+                             invoke(callHistory), invoke(callWallpaperStatus) ])
             .then(function(results) {
                 self.state.status = results[0];
                 self.state.login = results[1];
                 self.state.transfers = results[2];
                 self.state.history = results[3];
+                self.state.wallpaper = results[4];
                 self.paintAll();
             }).finally(function() { self.refreshing = false; });
     },
@@ -277,6 +309,7 @@ return view.extend({
     paintAll: function() {
         this.paintStatus();
         this.paintLogin();
+        this.paintWallpaper();
         this.paintDevices();
         this.paintSessions();
         this.paintTerminals();
@@ -349,6 +382,231 @@ return view.extend({
             if (!result.ok) self.setMessage(result.error, true);
             else { self.state.login = result; self.paintLogin(); }
         });
+    },
+
+    fetchWallpaperPreview: function(scope, size) {
+        var chunks = [], offset = 0, mime = 'application/octet-stream';
+        function next() {
+            return invoke(callWallpaperChunk, [ scope, offset ]).then(function(result) {
+                if (!result.ok) throw new Error(result.error);
+                chunks.push(base64ToBytes(result.data));
+                mime = result.mime || mime;
+                offset = result.next;
+                if (!result.eof) return next();
+                return URL.createObjectURL(new Blob(chunks, { type: mime }));
+            });
+        }
+        return next();
+    },
+
+    selectWallpaper: function() {
+        var file = this.wallpaperFile.files && this.wallpaperFile.files[0];
+        if (!file) return;
+        if (file.size < 1 || file.size > 10 * 1024 * 1024) {
+            this.setMessage(_('Wallpaper must be a JPEG, PNG or WebP image up to 10 MiB.'), true);
+            this.wallpaperFile.value = '';
+            return;
+        }
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)) {
+            this.setMessage(_('Wallpaper must be a JPEG, PNG or WebP image up to 10 MiB.'), true);
+            this.wallpaperFile.value = '';
+            return;
+        }
+        if (this.state.localWallpaper && this.state.localWallpaper.url) URL.revokeObjectURL(this.state.localWallpaper.url);
+        this.state.localWallpaper = {
+            file: file, name: file.name, size: file.size,
+            url: URL.createObjectURL(file), id: Date.now()
+        };
+        this.setMessage(_('New wallpaper selected. Upload and check it before setting.'), false);
+        this.paintWallpaper();
+    },
+
+    refreshWallpaper: function() {
+        var self = this;
+        return invoke(callWallpaperStatus).then(function(result) {
+            if (result.ok) { self.state.wallpaper = result; self.paintWallpaper(); }
+        });
+    },
+
+    stageWallpaper: function() {
+        var self = this, local = this.state.localWallpaper;
+        if (!local) { this.setMessage(_('Choose a local wallpaper file first.'), true); return; }
+        var jobId = '';
+        this.wallpaperMsg.textContent = _('Uploading wallpaper for check…');
+        return invoke(callWallpaperStageStart, [ local.name, local.size ]).then(function(start) {
+            if (!start.ok) throw new Error(start.error);
+            jobId = start.id;
+            var chain = Promise.resolve();
+            for (var pos = 0; pos < local.size; pos += CHUNK_SIZE) {
+                (function(position) {
+                    chain = chain.then(function() {
+                        return local.file.slice(position, position + CHUNK_SIZE).arrayBuffer().then(function(buffer) {
+                            return invoke(callWallpaperStageChunk, [ jobId, position, arrayBufferToBase64(buffer) ]);
+                        }).then(function(result) {
+                            if (!result.ok) throw new Error(result.error);
+                            self.wallpaperMsg.textContent = _('Uploading wallpaper:') + ' ' + fmtSize(result.received) + ' / ' + fmtSize(local.size);
+                        });
+                    });
+                })(pos);
+            }
+            return chain;
+        }).then(function() {
+            self.wallpaperMsg.textContent = _('Checking wallpaper file…');
+            return invoke(callWallpaperStageCommit, [ jobId ]);
+        }).then(function(result) {
+            if (!result.ok) throw new Error(result.error);
+            if (local.url) URL.revokeObjectURL(local.url);
+            self.state.localWallpaper = null;
+            self.wallpaperFile.value = '';
+            self.wallpaperPendingStamp = null;
+            if (self.wallpaperPendingUrl) URL.revokeObjectURL(self.wallpaperPendingUrl);
+            self.wallpaperPendingUrl = null;
+            self.state.wallpaper = result;
+            self.setMessage(_('Wallpaper checked and ready to set.'), false);
+            self.paintWallpaper();
+        }).catch(function(error) {
+            self.setMessage(_('Wallpaper upload failed:') + ' ' + error.message, true);
+            self.wallpaperMsg.textContent = error.message;
+            if (jobId) invoke(callWallpaperStageCancel);
+            self.refreshWallpaper();
+        });
+    },
+
+    applyWallpaper: function() {
+        var self = this;
+        var pending = (this.state.wallpaper || {}).pending || {};
+        if (!pending.exists) { this.setMessage(_('No checked pending wallpaper to set.'), true); return; }
+        return invoke(callWallpaperApply).then(function(result) {
+            if (!result.ok) { self.setMessage(_('Cannot set wallpaper:') + ' ' + result.error, true); return; }
+            self.setMessage(_('Uploading wallpaper to UU…'), false);
+            if (result.wallpaper) self.state.wallpaper = result.wallpaper;
+            self.paintWallpaper();
+            return self.refreshDynamic();
+        });
+    },
+
+    cancelWallpaper: function() {
+        var self = this;
+        return invoke(callWallpaperStageCancel).then(function(result) {
+            if (!result.ok) { self.setMessage(result.error, true); return; }
+            if (self.state.localWallpaper && self.state.localWallpaper.url) URL.revokeObjectURL(self.state.localWallpaper.url);
+            self.state.localWallpaper = null;
+            self.wallpaperFile.value = '';
+            self.wallpaperPendingStamp = null;
+            if (self.wallpaperPendingUrl) { URL.revokeObjectURL(self.wallpaperPendingUrl); self.wallpaperPendingUrl = null; }
+            self.state.wallpaper = result;
+            self.setMessage(_('Pending wallpaper cancelled.'), false);
+            self.paintWallpaper();
+        });
+    },
+
+    paintWallpaper: function() {
+        var self = this, data = this.state.wallpaper || {};
+        var current = data.current || {}, pending = data.pending || {}, job = data.job || null;
+        var local = this.state.localWallpaper;
+        var running = job && job.status === 'running';
+        var stamp = JSON.stringify({
+            current: current, pending: pending, job: job, local: local ? { id: local.id, name: local.name, size: local.size } : null,
+            auto_sync: data.auto_sync
+        });
+        if (this.wallpaperStamp === stamp) return;
+        this.wallpaperStamp = stamp;
+        var currentStamp = current.exists ? ((current.sha256 || '') + ':' + (current.size || 0)) : 'none';
+        var pendingStamp = local ? ('local:' + local.id) :
+            (pending.exists ? ('server:' + (pending.sha256 || '') + ':' + (pending.size || 0)) : 'none');
+
+        var curImg = E('img', { 'class': 'uu-wallpaper-img', alt: _('Current wallpaper'),
+            style: 'display:none' });
+        if (current.exists) {
+            if (this.wallpaperCurrentStamp === currentStamp && this.wallpaperCurrentUrl) {
+                curImg.src = this.wallpaperCurrentUrl;
+                curImg.style.display = 'block';
+            } else {
+                this.wallpaperCurrentStamp = currentStamp;
+                this.fetchWallpaperPreview('current', current.size).then(function(url) {
+                    if (self.wallpaperCurrentStamp !== currentStamp) { URL.revokeObjectURL(url); return; }
+                    if (self.wallpaperCurrentUrl) URL.revokeObjectURL(self.wallpaperCurrentUrl);
+                    self.wallpaperCurrentUrl = url;
+                    curImg.src = url;
+                    curImg.style.display = 'block';
+                }).catch(function(error) {
+                    self.wallpaperMsg.textContent = _('Cannot preview current wallpaper:') + ' ' + error.message;
+                });
+            }
+        } else if (this.wallpaperCurrentUrl) {
+            URL.revokeObjectURL(this.wallpaperCurrentUrl);
+            this.wallpaperCurrentUrl = null;
+            this.wallpaperCurrentStamp = 'none';
+        }
+
+        var pendImg = E('img', { 'class': 'uu-wallpaper-img', alt: _('Pending wallpaper'),
+            style: 'display:none' });
+        if (local) {
+            pendImg.src = local.url;
+            pendImg.style.display = 'block';
+        } else if (pending.exists) {
+            if (this.wallpaperPendingStamp === pendingStamp && this.wallpaperPendingUrl) {
+                pendImg.src = this.wallpaperPendingUrl;
+                pendImg.style.display = 'block';
+            } else {
+                this.wallpaperPendingStamp = pendingStamp;
+                this.fetchWallpaperPreview('pending', pending.size).then(function(url) {
+                    if (self.wallpaperPendingStamp !== pendingStamp) { URL.revokeObjectURL(url); return; }
+                    if (self.wallpaperPendingUrl) URL.revokeObjectURL(self.wallpaperPendingUrl);
+                    self.wallpaperPendingUrl = url;
+                    pendImg.src = url;
+                    pendImg.style.display = 'block';
+                }).catch(function(error) {
+                    self.wallpaperMsg.textContent = _('Cannot preview pending wallpaper:') + ' ' + error.message;
+                });
+            }
+        } else if (this.wallpaperPendingUrl) {
+            URL.revokeObjectURL(this.wallpaperPendingUrl);
+            this.wallpaperPendingUrl = null;
+            this.wallpaperPendingStamp = 'none';
+        }
+
+        function metaLine(label, value) {
+            return E('div', { 'class': 'uu-wallpaper-meta' }, [ E('span', {}, label), E('strong', {}, value) ]);
+        }
+        var currentInfo = current.exists ? [
+            metaLine(_('File'), current.original_name || current.filename),
+            metaLine(_('Size'), fmtSize(current.size)),
+            metaLine(_('Type'), current.mime || '—'),
+            metaLine(_('Applied'), fmtTime(current.applied_at)),
+            metaLine(_('Host auto-sync'), data.auto_sync ? _('Enabled') : _('Disabled'))
+        ] : [ E('div', { 'class': 'uu-wallpaper-empty' }, _('No wallpaper has been set by this plugin yet.')) ];
+        var pendingInfo;
+        if (local) {
+            pendingInfo = [
+                metaLine(_('File'), local.name),
+                metaLine(_('Size'), fmtSize(local.size)),
+                E('div', { 'class': 'uu-wallpaper-empty' }, _('Selected in the browser; not uploaded yet.'))
+            ];
+        } else if (pending.exists) {
+            pendingInfo = [
+                metaLine(_('File'), pending.original_name),
+                metaLine(_('Size'), fmtSize(pending.size)),
+                metaLine(_('Type'), pending.mime || '—'),
+                metaLine(_('Checked'), pending.check_message || _('Ready')),
+                metaLine(_('Staged'), fmtTime(pending.staged_at))
+            ];
+        } else {
+            pendingInfo = [ E('div', { 'class': 'uu-wallpaper-empty' }, _('Choose a file to preview the wallpaper about to be set.')) ];
+        }
+        dom.content(this.wallpaperCurrentBox, [ E('h4', {}, _('Current wallpaper')), curImg ].concat(currentInfo));
+        dom.content(this.wallpaperPendingBox, [ E('h4', {}, _('Wallpaper about to be set')), pendImg ].concat(pendingInfo));
+
+        if (running) this.wallpaperMsg.textContent = _('Uploading wallpaper to UU…');
+        else if (local) this.wallpaperMsg.textContent = _('New wallpaper selected. Upload and check it before setting.');
+        else if (job && job.status === 'failed') this.wallpaperMsg.textContent = _('Wallpaper upload failed:') + ' ' + (job.error || '');
+        else if (job && job.status === 'success' && !pending.exists) this.wallpaperMsg.textContent = _('UU accepted the wallpaper.');
+        else if (pending.exists) this.wallpaperMsg.textContent = _('Wallpaper checked and ready to set.');
+        else this.wallpaperMsg.textContent = _('No pending wallpaper.');
+        this.wallpaperFile.disabled = !!running;
+        this.wallpaperStageBtn.disabled = !!running || !local;
+        this.wallpaperApplyBtn.disabled = !!running || !!local || !pending.exists;
+        this.wallpaperCancelBtn.disabled = !!running || (!pending.exists && !local);
     },
 
     paintDevices: function() {
@@ -606,10 +864,10 @@ return view.extend({
         var history = (this.state.history || {}).history || [];
         var names = {
             login: _('Login'), terminal: _('Terminal'), portmap: _('Port forwarding'),
-            upload: _('Upload'), download: _('Download')
+            upload: _('Upload'), download: _('Download'), wallpaper: _('Wallpaper')
         };
         var rows = history.slice(0, 80).map(function(event) {
-            var detail = event.remote_path || event.target_host || event.account || event.device || '';
+            var detail = event.remote_path || event.target_host || event.account || event.local_name || event.device || '';
             if (event.local_port) detail = '127.0.0.1:' + event.local_port + ' → ' + event.target_host + ':' + event.target_port;
             return E('tr', {}, [
                 cell(fmtTime(event.time)), cell(names[event.type] || event.type), cell(event.status),

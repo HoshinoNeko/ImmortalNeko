@@ -63,6 +63,16 @@ def validate_remote_path(value, allow_empty=False):
     return value
 
 
+def detect_image_mime(data):
+    if data.startswith(b'\xff\xd8\xff'):
+        return 'image/jpeg', 'jpg'
+    if data.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'image/png', 'png'
+    if len(data) >= 12 and data[:4] == b'RIFF' and data[8:12] == b'WEBP':
+        return 'image/webp', 'webp'
+    raise InputError('Expected a readable PNG, JPEG or WebP up to 10 MiB')
+
+
 def safe_local_name(value, fallback='download.bin'):
     name = str(value or '').replace('\\', '/').rsplit('/', 1)[-1].strip()
     name = re.sub(r'[^A-Za-z0-9._-]+', '_', name)
