@@ -1,5 +1,8 @@
 name: Build firmware
 on:
+  # Temporary one-shot push trigger on this maintenance branch.
+  push:
+    branches: [release/homeproxy-ddns-all]
   workflow_dispatch:
     inputs:
       profile:
@@ -37,7 +40,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - id: matrix
         env:
-          PROFILE: ${{ inputs.profile }}
+          PROFILE: ${{ inputs.profile || 'all' }}
         run: |
           matrix=$(python3 scripts/build.py matrix --profile "$PROFILE")
           echo "value=$matrix" >> "$GITHUB_OUTPUT"
